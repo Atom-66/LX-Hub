@@ -691,7 +691,7 @@ class MainWindow(QMainWindow):
         super().closeEvent(e)
 
 
-INSTANCE = f"lx-hub-{os.getuid()}"
+INSTANCE = f"{about.APP_SLUG}-{os.getuid()}"
 
 
 def _hand_over(message):

@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import about, udev
+from . import about, brand, udev
 from .device import (
     ALL_MODELS, MODELS, RECEIVERS, VID, DeviceAsleep, DeviceNotFound, G502, NoPermission, find_mice,
 )
@@ -55,10 +55,9 @@ def _running_conflicts(proc="/proc"):
 def _udev_status():
     expected = udev.rule()
     paths = (
-        "/etc/udev/rules.d/70-lx-hub.rules",
-        "/usr/lib/udev/rules.d/70-lx-hub.rules",
-        "/etc/udev/rules.d/70-g502-hub.rules",
-        "/usr/lib/udev/rules.d/70-g502-hub.rules",
+        brand.UDEV_RULE_PATH,
+        brand.PACKAGED_UDEV_RULE_PATH,
+        *brand.LEGACY_UDEV_RULE_PATHS,
     )
     status = "missing"
     for p in paths:

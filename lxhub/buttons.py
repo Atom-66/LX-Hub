@@ -10,7 +10,7 @@ from typing import NamedTuple
 
 
 class Button(NamedTuple):
-    key: str    # what the CLI calls it (g502hub bind g6 …)
+    key: str    # what the CLI calls it (lxhub bind g6 …)
     badge: str  # on the picture
     short: str  # in a macro's list of buttons it's on
     label: str  # the CLI's description

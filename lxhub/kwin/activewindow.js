@@ -1,10 +1,11 @@
-// Reports the active window to G502 Hub over D-Bus.
-// Loaded at runtime by g502hub/context.py, which fills in SERVICE.
+// Reports the active window to LX-Hub over D-Bus.
+// Loaded at runtime by lxhub/context.py, which fills in SERVICE and IFACE.
 const SERVICE = "%SERVICE%";
+const IFACE = "%IFACE%";
 let watched = null;
 
 function report(window) {
-    callDBus(SERVICE, "/Context", "io.github.g502hub.Context", "ActiveWindow",
+    callDBus(SERVICE, "/Context", IFACE, "ActiveWindow",
              window ? String(window.resourceClass || "") : "",
              window ? String(window.caption || "") : "",
              window && window.pid ? String(window.pid) : "");

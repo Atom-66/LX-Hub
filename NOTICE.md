@@ -7,7 +7,8 @@ terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. See [LICENSE](LICENSE).
 
-- **Author & maintainer**: ATOM (`Atom-66`, [atomicmc.pl](https://atomicmc.pl), [github.com/Atom-66/LX-Hub](https://github.com/Atom-66/LX-Hub))
+- **Current brand owner & maintainer**: ATOM (`Atom-66`, [atomicmc.pl](https://atomicmc.pl), [github.com/Atom-66/LX-Hub](https://github.com/Atom-66/LX-Hub))
+- **Upstream / original authorship**: LX-Hub is a fork and continuation of **G502 Hub**, originally authored by **Ahmed Saad** and released under the GNU General Public License v3.0 or later. Original copyright and license notices are preserved in accordance with GPL-3.0-or-later.
 
 ## Not affiliated with Logitech
 

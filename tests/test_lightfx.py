@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from g502hub import lightfx
+from lxhub import lightfx
 
 
 def frame(color, h=36, w=64):

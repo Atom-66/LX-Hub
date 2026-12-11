@@ -12,7 +12,7 @@ HID++ 4.2, profile format 2. Tested 2026-10-25.
   terminator.
 - Not this unit, from a user's backup (#12, firmware U1 74.00): a new mouse that
   G HUB never set up has an erased user area (every sector `FF`), getCurrentProfile
-  answers `0x0101`, and it runs its ROM profiles. G502 Hub then copies them to
+  answers `0x0101`, and it runs its ROM profiles. LX-Hub then copies them to
   sectors 1-5 with a CRC added, writes the directory last and moves to the copy
   of the profile it was on.
 - **Neither the factory profiles nor the user profiles have a G-Shift layer**:

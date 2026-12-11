@@ -26,7 +26,7 @@
     <message>
         <location filename="../pages/about.py" line="91"/>
         <source>About</source>
-        <translation>关于 G502 Hub</translation>
+        <translation>关于 LX-Hub</translation>
     </message>
     <message>
         <location filename="../pages/about.py" line="94"/>
@@ -399,8 +399,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../pages/assignments.py" line="317"/>
-        <source>G502 Hub does the toggling, so this button does nothing while the app isn&apos;t running.</source>
-        <translation>切换由 G502 Hub 完成，应用未运行时此按键不起作用。</translation>
+        <source>LX-Hub does the toggling, so this button does nothing while the app isn&apos;t running.</source>
+        <translation>切换由 LX-Hub 完成，应用未运行时此按键不起作用。</translation>
     </message>
     <message>
         <location filename="../pages/assignments.py" line="327"/>
@@ -1223,8 +1223,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../pages/lighting.py" line="163"/>
-        <source>Made by G502 Hub while it runs. It keeps running in the tray when you close the window. Turn it off and the mouse goes back to its saved lighting.</source>
-        <translation>由 G502 Hub 在电脑后台实时计算并流送给鼠标。关闭主窗口后仍可在系统托盘常驻运行。关闭实时灯效后鼠标将立即恢复板载灯效。</translation>
+        <source>Made by LX-Hub while it runs. It keeps running in the tray when you close the window. Turn it off and the mouse goes back to its saved lighting.</source>
+        <translation>由 LX-Hub 在电脑后台实时计算并流送给鼠标。关闭主窗口后仍可在系统托盘常驻运行。关闭实时灯效后鼠标将立即恢复板载灯效。</translation>
     </message>
     <message>
         <location filename="../pages/lighting.py" line="168"/>
@@ -1464,8 +1464,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../pages/macros.py" line="134"/>
-        <source>Saved on the mouse, a macro plays on any computer: keys, media keys, clicks, scrolling and waits. Run by G502 Hub, it can also type text, repeat while you hold the button and play steps when you let go, but needs the app running.</source>
-        <translation>保存在鼠标上的宏可在任何电脑上运行：按键、多媒体键、点击、滚轮和等待。由 G502 Hub 运行的宏还可以键入文本、在按住按钮时循环，以及在松开时执行步骤，但需要应用保持运行。</translation>
+        <source>Saved on the mouse, a macro plays on any computer: keys, media keys, clicks, scrolling and waits. Run by LX-Hub, it can also type text, repeat while you hold the button and play steps when you let go, but needs the app running.</source>
+        <translation>保存在鼠标上的宏可在任何电脑上运行：按键、多媒体键、点击、滚轮和等待。由 LX-Hub 运行的宏还可以键入文本、在按住按钮时循环，以及在松开时执行步骤，但需要应用保持运行。</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="140"/>
@@ -1507,8 +1507,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../pages/macros.py" line="171"/>
-        <source>Run by G502 Hub</source>
-        <translation>由 G502 Hub 运行</translation>
+        <source>Run by LX-Hub</source>
+        <translation>由 LX-Hub 运行</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="175"/>
@@ -1692,7 +1692,7 @@ Continue?</source>
     </message>
     <message>
         <location filename="../pages/macros.py" line="403"/>
-        <source>Runs from the app, so there&apos;s no size limit. Its button does nothing while G502 Hub isn&apos;t running.</source>
+        <source>Runs from the app, so there&apos;s no size limit. Its button does nothing while LX-Hub isn&apos;t running.</source>
         <translation>由应用在电脑后台模拟运行，无动作步数和存储大小限制。但应用未运行时按键不会响应。</translation>
     </message>
     <message>
@@ -1702,8 +1702,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../pages/macros.py" line="412"/>
-        <source>Can&apos;t be saved on the mouse: {error}. Choose “Run by G502 Hub” instead.</source>
-        <translation>无法保存到鼠标板载芯片：{error}。建议切换为“由 G502 Hub 在电脑端运行”。</translation>
+        <source>Can&apos;t be saved on the mouse: {error}. Choose “Run by LX-Hub” instead.</source>
+        <translation>无法保存到鼠标板载芯片：{error}。建议切换为“由 LX-Hub 在电脑端运行”。</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="420"/>
@@ -1800,8 +1800,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="../app.py" line="439"/>
-        <source>Welcome to G502 Hub</source>
-        <translation>欢迎使用 G502 Hub</translation>
+        <source>Welcome to LX-Hub</source>
+        <translation>欢迎使用 LX-Hub</translation>
     </message>
     <message>
         <location filename="../app.py" line="440"/>
@@ -1882,8 +1882,8 @@ G-Shift 选项卡可为每个按键设置第二功能，在按住设为 G-Shift 
     </message>
     <message>
         <location filename="../app.py" line="472"/>
-        <source>Record keys, clicks, scrolling and waits, then put the macro on a button. Macros saved on the mouse work anywhere; ones run by G502 Hub can also type text and repeat while you hold the button.</source>
-        <translation>录制按键、点击、滚动和等待，然后把宏分配给某个按键。保存在鼠标上的宏在任何电脑上都能使用；由 G502 Hub 运行的宏还可以输入文本，并在按住按键时重复执行。</translation>
+        <source>Record keys, clicks, scrolling and waits, then put the macro on a button. Macros saved on the mouse work anywhere; ones run by LX-Hub can also type text and repeat while you hold the button.</source>
+        <translation>录制按键、点击、滚动和等待，然后把宏分配给某个按键。保存在鼠标上的宏在任何电脑上都能使用；由 LX-Hub 运行的宏还可以输入文本，并在按住按键时重复执行。</translation>
     </message>
     <message>
         <location filename="../app.py" line="476"/>
@@ -1907,12 +1907,12 @@ G-Shift 选项卡可为每个按键设置第二功能，在按住设为 G-Shift 
     </message>
     <message>
         <location filename="../app.py" line="483"/>
-        <source>Start G502 Hub with your computer, keep it in the tray, change the language and get updates. The ? button at the top shows this tour again.</source>
-        <translation>设置开机启动 G502 Hub、最小化到托盘、更改语言和获取更新。点击顶部的 ? 按钮可再次查看此导览。</translation>
+        <source>Start LX-Hub with your computer, keep it in the tray, change the language and get updates. The ? button at the top shows this tour again.</source>
+        <translation>设置开机启动 LX-Hub、最小化到托盘、更改语言和获取更新。点击顶部的 ? 按钮可再次查看此导览。</translation>
     </message>
     <message>
         <location filename="../app.py" line="510"/>
-        <source>Open G502 Hub</source>
+        <source>Open LX-Hub</source>
         <translation>打开主界面</translation>
     </message>
     <message>
@@ -1923,7 +1923,7 @@ G-Shift 选项卡可为每个按键设置第二功能，在按住设为 G-Shift 
     <message>
         <location filename="../app.py" line="516"/>
         <source>Quit</source>
-        <translation>退出 G502 Hub</translation>
+        <translation>退出 LX-Hub</translation>
     </message>
     <message>
         <location filename="../app.py" line="539"/>
@@ -1932,18 +1932,18 @@ G-Shift 选项卡可为每个按键设置第二功能，在按住设为 G-Shift 
     </message>
     <message>
         <location filename="../app.py" line="540"/>
-        <source>G502 Hub · {effect} on</source>
-        <translation>G502 Hub · {effect} 运行中</translation>
+        <source>LX-Hub · {effect} on</source>
+        <translation>LX-Hub · {effect} 运行中</translation>
     </message>
     <message>
         <location filename="../app.py" line="555"/>
-        <source>G502 Hub {version} is out. Update it from Settings.</source>
-        <translation>G502 Hub {version} 已发布，可在设置中更新。</translation>
+        <source>LX-Hub {version} is out. Update it from Settings.</source>
+        <translation>LX-Hub {version} 已发布，可在设置中更新。</translation>
     </message>
     <message>
         <location filename="../app.py" line="579"/>
-        <source>G502 Hub keeps running in the tray. Quit it from the tray menu.</source>
-        <translation>G502 Hub 将在系统托盘保持后台运行。可通过托盘右键菜单彻底退出。</translation>
+        <source>LX-Hub keeps running in the tray. Quit it from the tray menu.</source>
+        <translation>LX-Hub 将在系统托盘保持后台运行。可通过托盘右键菜单彻底退出。</translation>
     </message>
 </context>
 <context>
@@ -2342,8 +2342,8 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="56"/>
-        <source>Restart required. Please quit G502 Hub from the tray menu and open it again to apply.</source>
-        <translation>需要重启生效。请在系统托盘菜单中选择退出 G502 Hub，然后重新打开软件以应用新语言。</translation>
+        <source>Restart required. Please quit LX-Hub from the tray menu and open it again to apply.</source>
+        <translation>需要重启生效。请在系统托盘菜单中选择退出 LX-Hub，然后重新打开软件以应用新语言。</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="60"/>
@@ -2352,8 +2352,8 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="61"/>
-        <source>Start G502 Hub when I log in (in the tray)</source>
-        <translation>登录系统时自动启动 G502 Hub（后台托盘常驻）</translation>
+        <source>Start LX-Hub when I log in (in the tray)</source>
+        <translation>登录系统时自动启动 LX-Hub（后台托盘常驻）</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="65"/>
@@ -2362,8 +2362,8 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="69"/>
-        <source>Game rules, macros run by the app, live lighting and the DPI popup only work while G502 Hub runs. Settings saved on the mouse work either way.</source>
-        <translation>情景规则、电脑端宏指令、屏幕/音乐实时联动灯效及 DPI 悬浮弹窗仅在 G502 Hub 后台运行时生效；鼠标板载的按键映射和灵敏度设置随时可用。</translation>
+        <source>Game rules, macros run by the app, live lighting and the DPI popup only work while LX-Hub runs. Settings saved on the mouse work either way.</source>
+        <translation>情景规则、电脑端宏指令、屏幕/音乐实时联动灯效及 DPI 悬浮弹窗仅在 LX-Hub 后台运行时生效；鼠标板载的按键映射和灵敏度设置随时可用。</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="73"/>
@@ -2439,8 +2439,8 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     <message>
         <location filename="../pages/settings.py" line="160"/>
         <location filename="../pages/settings.py" line="214"/>
-        <source>Restart G502 Hub?</source>
-        <translation>重启 G502 Hub？</translation>
+        <source>Restart LX-Hub?</source>
+        <translation>重启 LX-Hub？</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="161"/>
@@ -2459,8 +2459,8 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="172"/>
-        <source>G502 Hub {version} is installed. Restart G502 Hub to use it.</source>
-        <translation>G502 Hub {version} 已安装，重启 G502 Hub 后生效。</translation>
+        <source>LX-Hub {version} is installed. Restart LX-Hub to use it.</source>
+        <translation>LX-Hub {version} 已安装，重启 LX-Hub 后生效。</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="174"/>
@@ -2469,8 +2469,8 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="176"/>
-        <source>G502 Hub {version} is out (you have {current}).</source>
-        <translation>G502 Hub {version} 已发布（当前版本 {current}）。</translation>
+        <source>LX-Hub {version} is out (you have {current}).</source>
+        <translation>LX-Hub {version} 已发布（当前版本 {current}）。</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="178"/>
@@ -2489,13 +2489,13 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="184"/>
-        <source>G502 Hub {version} is the latest version.</source>
-        <translation>G502 Hub {version} 已是最新版本。</translation>
+        <source>LX-Hub {version} is the latest version.</source>
+        <translation>LX-Hub {version} 已是最新版本。</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="186"/>
-        <source>You have G502 Hub {version}.</source>
-        <translation>当前版本：G502 Hub {version}。</translation>
+        <source>You have LX-Hub {version}.</source>
+        <translation>当前版本：LX-Hub {version}。</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="189"/>
@@ -2514,12 +2514,12 @@ Profile format {format}, {sectors} × {size} B onboard memory</source>
     </message>
     <message>
         <location filename="../pages/settings.py" line="215"/>
-        <source>G502 Hub {version} is installed. Restart now to use it?</source>
-        <translation>G502 Hub {version} 已安装。是否立即重启以使用新版本？</translation>
+        <source>LX-Hub {version} is installed. Restart now to use it?</source>
+        <translation>LX-Hub {version} 已安装。是否立即重启以使用新版本？</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="222"/>
-        <source>Logitech&apos;s product photo of the {model}. It&apos;s their image, so G502 Hub doesn&apos;t include it: it was downloaded from logitechg.com the first time the app saw this mouse, and is kept in {path}.</source>
+        <source>Logitech&apos;s product photo of the {model}. It&apos;s their image, so LX-Hub doesn&apos;t include it: it was downloaded from logitechg.com the first time the app saw this mouse, and is kept in {path}.</source>
         <translation>罗技 {model} 官方外观图。版权归罗技所有，本程序未直接打包内置：首次识别到这款鼠标时已从 logitechg.com 自动下载，并缓存在 {path}。</translation>
     </message>
     <message>

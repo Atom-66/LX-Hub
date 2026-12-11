@@ -1,6 +1,6 @@
 /* A stand-in for Logitech's LogitechLed.dll (LED SDK 9 surface plus the older
  * LGS names) for games running under Wine/Proton. Every lighting call is
- * forwarded to G502 Hub as one UDP datagram (protocol.h); the app turns them
+ * forwarded to LX-Hub as one UDP datagram (protocol.h); the app turns them
  * into colors on the mouse. Per-key keyboard calls are accepted and ignored,
  * except that a per-key bitmap is averaged into one "ambient" color so games
  * that only light keyboards still light the mouse.

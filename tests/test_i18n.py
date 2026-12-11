@@ -3,13 +3,13 @@
 from unittest.mock import MagicMock
 from PySide6.QtWidgets import QApplication
 
-from g502hub import settings
-from g502hub.gui import i18n, labels
-from g502hub.gui.i18n import AVAILABLE_LANGUAGES, reset_translation, setup_translation
-from g502hub.gui.pages import settings as settings_page
-from g502hub.gui.pages.about import AboutPage
-from g502hub.gui.pages.settings import SettingsPage
-from g502hub.onboard import MouseButton
+from lxhub import settings
+from lxhub.gui import i18n, labels
+from lxhub.gui.i18n import AVAILABLE_LANGUAGES, reset_translation, setup_translation
+from lxhub.gui.pages import settings as settings_page
+from lxhub.gui.pages.about import AboutPage
+from lxhub.gui.pages.settings import SettingsPage
+from lxhub.onboard import MouseButton
 
 
 def test_available_languages():
@@ -36,7 +36,7 @@ def test_chinese_translation_loading():
         settings_page = SettingsPage(*args)
         assert settings_page.title == "系统设置"
 
-        from g502hub.gui.app import Placeholder
+        from lxhub.gui.app import Placeholder
         placeholder = Placeholder()
         assert placeholder.title.text() == "请连接你的 G502 鼠标"
         assert placeholder.detail.text() == "正在寻找鼠标设备…"
@@ -58,7 +58,7 @@ def test_english_fallback():
         about = AboutPage(*args)
         assert about.title == "ABOUT"
 
-        from g502hub.gui.app import Placeholder
+        from lxhub.gui.app import Placeholder
         placeholder = Placeholder()
         assert placeholder.title.text() == "Connect your G502"
         assert placeholder.detail.text() == "Looking for the mouse…"

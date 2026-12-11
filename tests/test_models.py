@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from g502hub import device, onboard, sharing
-from g502hub.device import DeviceNotFound, OnboardInfo
+from lxhub import device, onboard, sharing
+from lxhub.device import DeviceNotFound, OnboardInfo
 
 PROTEUS = json.loads((Path(__file__).parent / "fixtures/onboard-c332-probe.json").read_text())
 SECTORS = {int(k, 16): bytes.fromhex(v) for k, v in PROTEUS["sectors"].items()}
@@ -83,8 +83,8 @@ def three_slot_state():
 
 
 def test_pages_only_offer_the_slots_the_mouse_has():
-    from g502hub.gui.pages.games import GamesPage
-    from g502hub.gui.pages.profiles import ProfilesPage
+    from lxhub.gui.pages.games import GamesPage
+    from lxhub.gui.pages.profiles import ProfilesPage
     QApplication.instance() or QApplication([])
     state = three_slot_state()
     page = ProfilesPage(state, MagicMock(), MagicMock())
@@ -98,7 +98,7 @@ def test_pages_only_offer_the_slots_the_mouse_has():
 
 
 def test_a_rule_for_a_missing_slot_does_nothing():
-    from g502hub.gui.state import MouseState
+    from lxhub.gui.state import MouseState
     state = MagicMock(directory=onboard.Directory.decode(SECTORS[0x0000]))
     MouseState.activate(state, 5)
     assert not state.flush.called
@@ -164,7 +164,7 @@ def test_x_memory_reads_and_writes_like_the_hero():
 
 
 def test_x_buttons_are_named_by_where_they_are():
-    from g502hub.gui import labels, photo
+    from lxhub.gui import labels, photo
     QApplication.instance() or QApplication([])
     pos = device.X_LIGHTSPEED.positions
     # From the X owner's button test in #6: slot -> button
@@ -180,8 +180,8 @@ def test_x_buttons_are_named_by_where_they_are():
 
 
 def test_an_empty_slot_gets_the_factory_profile_before_use(monkeypatch, tmp_path):
-    from g502hub import settings
-    from g502hub.gui.state import MouseState
+    from lxhub import settings
+    from lxhub.gui.state import MouseState
     QApplication.instance() or QApplication([])
     monkeypatch.setattr(settings, "PATH", tmp_path / "settings.json")
     state = MouseState()
@@ -207,9 +207,9 @@ def test_an_empty_slot_gets_the_factory_profile_before_use(monkeypatch, tmp_path
 
 
 def test_every_button_table_follows_the_hero_slots():
-    from g502hub import buttons, cli
-    from g502hub.gui import labels, mouse_view
-    from g502hub.gui.pages import macros as macros_page
+    from lxhub import buttons, cli
+    from lxhub.gui import labels, mouse_view
+    from lxhub.gui.pages import macros as macros_page
     n = len(buttons.HERO_BUTTONS)
     assert n == len(device.HERO_POSITIONS) == len(labels.BUTTON_NAMES) == len(cli.BUTTONS)
     assert sorted(mouse_view.BADGES) == sorted(macros_page.BUTTON_NAMES) == list(range(n))
@@ -223,8 +223,8 @@ def test_every_button_table_follows_the_hero_slots():
 @pytest.mark.parametrize("model", device.ALL_MODELS, ids=lambda m: m.name)
 def test_every_model_has_what_the_app_needs(model):
     """What a new Model must come with (docs/adding-a-mouse.md); each failure says what's missing."""
-    from g502hub import udev
-    from g502hub.gui import photo
+    from lxhub import udev
+    from lxhub.gui import photo
     vid, pid = model.device_id.split(":")
     assert vid == "046d" and len(pid) == 4, "device_id is '046d:<its cable's product id>'"
     assert model.cable or model.nodes, "give it the USB ids it shows up with (cable= and/or nodes=)"
@@ -236,7 +236,7 @@ def test_every_model_has_what_the_app_needs(model):
     assert fixtures, f"add tests/fixtures/onboard-{pid}-probe.json (tools/new_mouse.py --fixture)"
     root = Path(__file__).parent.parent
     rule = (root / "udev/70-lx-hub.rules").read_text()
-    assert rule == udev.rule(), "regenerate the rule: python3 -m g502hub.udev > udev/70-lx-hub.rules"
+    assert rule == udev.rule(), "regenerate the rule: python3 -m lxhub.udev > udev/70-lx-hub.rules"
     shot = f"docs/screenshots/models/{model.slug}.webp"
     assert (root / shot).exists(), "make its picture: QT_QPA_PLATFORM=offscreen tools/screenshots.py --models"
     assert shot in (root / "README.md").read_text(), "add it to the README's Supported mice table"

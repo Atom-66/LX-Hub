@@ -3,10 +3,10 @@
 # clang compiles freestanding C, llvm-dlltool makes the import libraries and
 # lld links. Needs: clang, llvm (llvm-dlltool), lld.
 #   sudo pacman -S --needed clang llvm lld
-# Output: g502hub/bridge_bin/{x64,x86}/LogitechLed.dll
+# Output: lxhub/bridge_bin/{x64,x86}/LogitechLed.dll
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-out="$here/../../g502hub/bridge_bin"
+out="$here/../../lxhub/bridge_bin"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

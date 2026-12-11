@@ -1,6 +1,6 @@
 # Get your mouse supported
 
-G502 Hub adds a mouse once someone who owns it helps: I can't test mice I don't have. You
+LX-Hub adds a mouse once someone who owns it helps: I can't test mice I don't have. You
 run two commands, paste what they save into an issue, and later try a test version. That's
 how the G502 Proteus Spectrum (#7) and the G502 X LIGHTSPEED (#6) were added.
 
@@ -14,7 +14,7 @@ You need `git` and Python 3, nothing else:
 git clone https://github.com/Atom-66/LX-Hub && cd LX-Hub
 ```
 
-If G502 Hub is running, quit it first (tray icon > Quit).
+If LX-Hub is running, quit it first (tray icon > Quit).
 
 ## 2. Plug in the mouse
 
@@ -26,16 +26,16 @@ Wired, or with its receiver plugged in. Move it so it's awake.
 sudo python3 tools/hidpp_probe.py --report
 ```
 
-It saves `g502-hub-report.md` in that folder. It only reads from the mouse: its name,
+It saves `lx-hub-report.md` in that folder. It only reads from the mouse: its name,
 features, DPI, lights, battery and memory layout. It needs `sudo` because the permission rule
-doesn't cover a mouse G502 Hub doesn't know yet. The probe is one file, `tools/hidpp_probe.py`,
+doesn't cover a mouse LX-Hub doesn't know yet. The probe is one file, `tools/hidpp_probe.py`,
 if you want to read it first.
 
 **Wireless mouse?** Run it twice: once on its cable, once through its receiver. The second
 run replaces the file, so rename the first one in between:
 
 ```
-mv g502-hub-report.md g502-hub-report-cable.md
+mv lx-hub-report.md lx-hub-report-cable.md
 ```
 
 ## 4. Run the button test
@@ -45,7 +45,7 @@ sudo python3 tools/hidpp_probe.py --buttons
 ```
 
 Press each button it asks for. Enter skips one your mouse doesn't have. It saves
-`g502-hub-buttons.md`. It changes nothing stored on the mouse.
+`lx-hub-buttons.md`. It changes nothing stored on the mouse.
 
 ## 5. Open an issue
 
@@ -60,10 +60,10 @@ same folder:
 
 ```
 git fetch && git checkout <branch>
-python3 -m g502hub.gui
+python3 -m lxhub.gui
 ```
 
-It needs G502 Hub's dependencies: installing G502 Hub once with the
+It needs LX-Hub's dependencies: installing LX-Hub once with the
 [install script](https://atomicmc.pl) gets them. Click **Allow access** when it
 asks. It backs up the mouse's memory before it changes anything, and the Profiles page can
 restore that backup.

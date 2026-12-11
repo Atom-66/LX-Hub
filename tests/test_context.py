@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from g502hub import context
-from g502hub.context import Media
+from lxhub import context
+from lxhub.context import Media
 
 STEAM = Path.home() / ".local/share/Steam"
 

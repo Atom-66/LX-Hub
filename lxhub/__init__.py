@@ -1,1 +1,3 @@
-__version__ = "0.8.0"
+from .brand import VERSION as __version__
+
+__all__ = ["__version__"]

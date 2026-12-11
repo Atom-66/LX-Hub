@@ -7,25 +7,25 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, Signal
 
-import g502hub
+import lxhub
 
-from .. import udev
+from .. import brand, udev
 
-UDEV_RULE_PATH = "/etc/udev/rules.d/70-lx-hub.rules"
-PACKAGED_RULE_PATH = "/usr/lib/udev/rules.d/70-lx-hub.rules"  # where distro packages put it
-LEGACY_UDEV_PATHS = ("/etc/udev/rules.d/70-g502-hub.rules", "/usr/lib/udev/rules.d/70-g502-hub.rules")
+UDEV_RULE_PATH = brand.UDEV_RULE_PATH
+PACKAGED_RULE_PATH = brand.PACKAGED_UDEV_RULE_PATH  # where distro packages put it
+LEGACY_UDEV_PATHS = brand.LEGACY_UDEV_RULE_PATHS
 # Made from the models in device.py; udev/70-lx-hub.rules is the same text (a test checks it)
 UDEV_RULE = udev.rule()
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-AUTOSTART = CONFIG / "autostart" / "pl.atomicmc.lxhub.desktop"
-LEGACY_AUTOSTART = CONFIG / "autostart" / "g502-hub.desktop"
+AUTOSTART = CONFIG / "autostart" / brand.DESKTOP_FILE
+LEGACY_AUTOSTART = CONFIG / "autostart" / brand.LEGACY_DESKTOP_FILE
 
 
 def launch_command(*args):
     """The command that starts this app, whether installed or run from a checkout."""
-    root = Path(g502hub.__file__).resolve().parent.parent
-    cmd = [sys.executable, "-m", "g502hub.gui", *args]
+    root = Path(lxhub.__file__).resolve().parent.parent
+    cmd = [sys.executable, "-m", f"{brand.PACKAGE_NAME}.gui", *args]
     if (root / "pyproject.toml").exists():  # a source checkout, not an installed package
         cmd = ["env", f"PYTHONPATH={root}", *cmd]
     return cmd
@@ -66,10 +66,10 @@ def set_autostart(on):
     exec_line = " ".join(shlex.quote(a) for a in launch_command("--tray"))
     AUTOSTART.write_text(f"""[Desktop Entry]
 Type=Application
-Name=LX-Hub
+Name={brand.APP_NAME}
 Comment=Keeps live lighting and game rules running for your Logitech G502 mouse
 Exec={exec_line}
-Icon=pl.atomicmc.lxhub
+Icon={brand.ICON_NAME}
 Terminal=false
 X-GNOME-Autostart-enabled=true
 X-KDE-autostart-after=panel
@@ -144,7 +144,7 @@ def session_info():
     except AttributeError:
         kernel = "?"
     return [
-        f"LX-Hub {g502hub.__version__}",
+        f"{brand.APP_NAME} {lxhub.__version__}",
         f"Python {sys.version.split()[0]}, Qt {qVersion()}, PySide6 {pyside_version}",
         f"Kernel {kernel}",
         f"Desktop {os.environ.get('XDG_CURRENT_DESKTOP', '?')} ({os.environ.get('XDG_SESSION_TYPE', '?')})",

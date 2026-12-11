@@ -1,8 +1,8 @@
 """Logitech's product photos of the mice, with button and LED positions on them.
 
-The photos are Logitech's, so they aren't part of G502 Hub: each installation
+The photos are Logitech's, so they aren't part of LX-Hub: each installation
 downloads the one for its mouse once from logitechg.com and keeps it in
-~/.local/share/g502-hub. Coordinates below are in the prepared photo's pixels.
+~/.local/share/lx-hub. Coordinates below are in the prepared photo's pixels.
 """
 
 import os

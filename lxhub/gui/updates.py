@@ -10,13 +10,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, Signal
 
-import g502hub
+import lxhub
 
-from .. import about, settings
+from .. import about, brand, settings
 
-LATEST_URL = f"https://api.github.com/repos/{about.GITHUB}/{about.REPO_NAME}/releases/latest"
+LATEST_URL = brand.releases_api_url()
 DAY = 24 * 3600
-ROOT = Path(g502hub.__file__).resolve().parent.parent
+ROOT = Path(lxhub.__file__).resolve().parent.parent
 # Where the install script keeps the app: a git clone of main
 SCRIPT_APP = settings.DATA_DIR / "app"
 
@@ -42,7 +42,7 @@ def is_newer(version, than=about.VERSION):
 def fetch_latest():
     import urllib.request  # only when checking: it costs ~30 ms of every startup otherwise
     req = urllib.request.Request(LATEST_URL, headers={"Accept": "application/vnd.github+json",
-                                                      "User-Agent": f"lx-hub/{about.VERSION}"})
+                                                      "User-Agent": brand.user_agent()})
     with urllib.request.urlopen(req, timeout=15) as r:
         data = json.load(r)
     return Release(data["tag_name"].removeprefix("v"), data["html_url"])

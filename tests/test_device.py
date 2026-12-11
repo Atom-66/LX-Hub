@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from g502hub import cli, onboard
-from g502hub.device import G502, MODE_HOST, MODE_ONBOARD, ROM, OnboardInfo
-from g502hub.hidpp import HidppError
-from g502hub.onboard import Directory, DirEntry
+from lxhub import cli, onboard
+from lxhub.device import G502, MODE_HOST, MODE_ONBOARD, ROM, OnboardInfo
+from lxhub.hidpp import HidppError
+from lxhub.onboard import Directory, DirEntry
 
 # A new G502 HERO that G HUB never set up: erased user area, running its ROM profiles (#12)
 BLANK = json.loads((Path(__file__).parent / "fixtures/onboard-c08b-blank.json").read_text())
@@ -148,8 +148,8 @@ def test_cli_bind_works_on_a_mouse_g_hub_never_set_up(monkeypatch, capsys):
 
 def test_the_app_copies_them_when_it_connects(monkeypatch, tmp_path):
     from PySide6.QtWidgets import QApplication
-    from g502hub import settings
-    from g502hub.gui import state as state_mod
+    from lxhub import settings
+    from lxhub.gui import state as state_mod
     QApplication.instance() or QApplication([])
     monkeypatch.setattr(settings, "PATH", tmp_path / "settings.json")
     saved = []

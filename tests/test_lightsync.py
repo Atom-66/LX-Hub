@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from g502hub import lightsync_bridge as bridge
-from g502hub.effects import lightsync as ls
+from lxhub import lightsync_bridge as bridge
+from lxhub.effects import lightsync as ls
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / "bridge" / "logitechled"
@@ -381,12 +381,12 @@ def test_install_uninstall_round_trip(prefix):
     text = (pfx / "system.reg").read_text()
     assert "[Software\\\\Classes\\\\CLSID\\\\{a6519e67-7632-4375-afdf-caa889744403}\\\\ServerBinary]" in text
     assert "[Software\\\\Classes\\\\Wow6432Node\\\\CLSID\\\\{a6519e67-7632-4375-afdf-caa889744403}\\\\ServerBinary]" in text
-    assert '@="C:\\\\Program Files\\\\G502 Hub\\\\LogitechLed.dll"' in text
-    assert '@="C:\\\\Program Files (x86)\\\\G502 Hub\\\\LogitechLed.dll"' in text
+    assert '@="C:\\\\Program Files\\\\LX-Hub\\\\LogitechLed.dll"' in text
+    assert '@="C:\\\\Program Files (x86)\\\\LX-Hub\\\\LogitechLed.dll"' in text
     assert text.startswith(original.decode())  # appended, the rest untouched
-    assert (pfx / "drive_c/Program Files/G502 Hub/LogitechLed.dll").read_bytes() == b"MZx64"
-    assert (pfx / "drive_c/Program Files (x86)/G502 Hub/LogitechLed.dll").read_bytes() == b"MZx86"
-    assert (pfx / "system.reg.g502hub.bak").read_bytes() == original
+    assert (pfx / "drive_c/Program Files/LX-Hub/LogitechLed.dll").read_bytes() == b"MZx64"
+    assert (pfx / "drive_c/Program Files (x86)/LX-Hub/LogitechLed.dll").read_bytes() == b"MZx86"
+    assert (pfx / "system.reg.lxhub.bak").read_bytes() == original
 
     bridge.install(pfx)  # again: nothing changes
     assert (pfx / "system.reg").read_text() == text
@@ -395,7 +395,7 @@ def test_install_uninstall_round_trip(prefix):
     assert (pfx / "system.reg").read_bytes() == original
     assert not (pfx / "drive_c/Program Files").exists()
     assert not (pfx / "drive_c/Program Files (x86)").exists()
-    assert not (pfx / "system.reg.g502hub.bak").exists()
+    assert not (pfx / "system.reg.lxhub.bak").exists()
     assert not bridge.is_installed(pfx)
     assert bridge.uninstall(pfx) is False
 
@@ -406,7 +406,7 @@ def test_win32_prefix_gets_only_the_32_bit_dll(prefix):
     bridge.install(pfx)
     text = (pfx / "system.reg").read_text()
     assert "Wow6432Node" not in text
-    assert (pfx / "drive_c/Program Files/G502 Hub/LogitechLed.dll").read_bytes() == b"MZx86"
+    assert (pfx / "drive_c/Program Files/LX-Hub/LogitechLed.dll").read_bytes() == b"MZx86"
     assert bridge.is_installed(pfx)
     bridge.uninstall(pfx)
     assert (pfx / "system.reg").read_bytes() == original

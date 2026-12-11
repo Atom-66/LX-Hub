@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Read what an owner of another mouse sent from hidpp_probe.py, and say what supporting it takes.
 
-    tools/new_mouse.py g502-hub-report.md [--buttons g502-hub-buttons.md] [--fixture tests/fixtures/onboard-PID-probe.json]
+    tools/new_mouse.py lx-hub-report.md [--buttons lx-hub-buttons.md] [--fixture tests/fixtures/onboard-PID-probe.json]
 
 Paste the text from the GitHub issue into files first (the <details> wrapping and ``` fences
 are fine). It prints:
 
-  - which HID++ features G502 Hub relies on the mouse has, and what each missing one means,
+  - which HID++ features LX-Hub relies on the mouse has, and what each missing one means,
   - its USB ids (cable, receiver, the mouse's own node behind the receiver),
-  - with --buttons, the Model.positions tuple for g502hub/device.py,
+  - with --buttons, the Model.positions tuple for lxhub/device.py,
   - a starting Model(...) line.
 
 --fixture writes the onboard directory and active profile from the report as a test fixture,
@@ -31,7 +31,7 @@ KNOWN_FORMATS = {2, 3}           # onboard profile layouts onboard.Profile reads
 KNOWN_SECTOR_SIZES = {255, 256}  # HERO / X, Proteus Spectrum
 HERO_BUTTONS = 11                # the slots the app's pictures, names and pages know
 
-# What G502 Hub does with each feature, and what it means when the mouse lacks it
+# What LX-Hub does with each feature, and what it means when the mouse lacks it
 FEATURES = [
     (0x8100, "Onboard profiles", "required: everything the app edits lives in the mouse's profiles"),
     (0x2201, "Adjustable DPI", "needed for the DPI range and live DPI changes"),
@@ -59,7 +59,7 @@ def parse_report(text):
         if m and dev is None:
             nodes.append((m[1], int(m[2], 16), int(m[3], 16), m[4], m[5]))
             continue
-        if line.startswith("G502 Hub probe report"):
+        if line.startswith(("LX-Hub probe report", "G502 Hub probe report")):
             dev = dump = None  # a second report pasted after the first
             continue
         if line.startswith("== "):
@@ -186,7 +186,7 @@ def triage(report, buttons=None):
         lines.append("")
     ids = list(dict.fromkeys((pid, name, driver) for _, _, pid, name, driver in report["nodes"]))
     if ids:
-        lines.append("USB ids (for MODELS / RECEIVERS in g502hub/device.py and the udev rule):")
+        lines.append("USB ids (for MODELS / RECEIVERS in lxhub/device.py and the udev rule):")
         for pid, name, driver in ids:
             kind = {"logitech-djreceiver": "receiver: RECEIVERS + an ATTRS line in the rule",
                     "logitech-hidpp-device": "the mouse's own node behind a receiver: MODELS + a KERNELS line"}.get(
@@ -214,7 +214,7 @@ def triage(report, buttons=None):
     def hexes(pids):
         return "(" + ", ".join(f"0x{p:04X}" for p in pids) + ("," if len(pids) == 1 else "") + ")"
     device_id = f"046d:{cables[0]:04x}" if cables else "046d:????"
-    lines.append("Start from (g502hub/device.py, in ALL_MODELS):")
+    lines.append("Start from (lxhub/device.py, in ALL_MODELS):")
     lines.append(f'  NEW = Model("{name}", "{device_id}",')
     lines.append(f"              positions={positions}, photo=\"...\",")
     lines.append(f"              cable={hexes(cables)}, nodes={hexes(nodes)}, receivers={hexes(receivers)})")
@@ -222,14 +222,14 @@ def triage(report, buttons=None):
         lines.append("  No cable in this report: its id names the profile files. Ask for a --report on the cable.")
     if len(nodes) > 1:
         lines.append("  Several devices sit behind the receiver: keep only the mouse's own node in nodes=.")
-    lines.append("then python3 -m g502hub.udev > udev/70-g502-hub.rules, and docs/adding-a-mouse.md.")
+    lines.append("then python3 -m lxhub.udev > udev/70-lx-hub.rules, and docs/adding-a-mouse.md.")
     return lines
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("report", help="the --report text (g502-hub-report.md)")
-    ap.add_argument("--buttons", help="the --buttons text (g502-hub-buttons.md)")
+    ap.add_argument("report", help="the --report text (lx-hub-report.md)")
+    ap.add_argument("--buttons", help="the --buttons text (lx-hub-buttons.md)")
     ap.add_argument("--fixture", help="write the onboard memory from the report here, as a test fixture")
     ap.add_argument("--source", default="", help="where it came from, for the fixture (e.g. 'issue #6')")
     args = ap.parse_args()

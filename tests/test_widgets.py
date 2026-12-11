@@ -6,7 +6,7 @@ pytest.importorskip("PySide6")
 from PySide6.QtCore import QPoint, Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
 
-from g502hub.gui.widgets import CheckBox, ElideButton  # noqa: E402
+from lxhub.gui.widgets import CheckBox, ElideButton  # noqa: E402
 
 
 @pytest.fixture(scope="module")

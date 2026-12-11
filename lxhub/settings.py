@@ -5,15 +5,17 @@ import os
 import shutil
 from pathlib import Path
 
+from . import brand
+
 CONFIG_ROOT = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 DATA_ROOT = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
 
-LEGACY_CONFIG_DIR = CONFIG_ROOT / "g502-hub"
-CONFIG_DIR = CONFIG_ROOT / "lx-hub"
+LEGACY_CONFIG_DIR = CONFIG_ROOT / brand.LEGACY_SLUG
+CONFIG_DIR = CONFIG_ROOT / brand.APP_SLUG
 PATH = CONFIG_DIR / "settings.json"
 
-LEGACY_DATA_DIR = DATA_ROOT / "g502-hub"
-DATA_DIR = DATA_ROOT / "lx-hub"
+LEGACY_DATA_DIR = DATA_ROOT / brand.LEGACY_SLUG
+DATA_DIR = DATA_ROOT / brand.APP_SLUG
 
 _cache_path = None
 _cache_mtime = None
@@ -34,7 +36,7 @@ def migrate_legacy_config(src_dir=None, dst_path=None):
         raw = json.loads(src.read_text())
         if not isinstance(raw, dict):
             return False
-        raw.setdefault("_migrated_from", "g502-hub")
+        raw.setdefault("_migrated_from", brand.LEGACY_SLUG)
         dst.parent.mkdir(parents=True, exist_ok=True)
         tmp = dst.with_suffix(".tmp")
         tmp.write_text(json.dumps(raw, indent=2))

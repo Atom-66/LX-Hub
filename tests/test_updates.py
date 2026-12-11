@@ -12,11 +12,11 @@ from unittest.mock import MagicMock
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from g502hub import about, settings
-from g502hub.gui import updates
-from g502hub.gui.app import MainWindow
-from g502hub.gui.pages.settings import SettingsPage
-from g502hub.gui.updates import Release, Updates
+from lxhub import about, settings
+from lxhub.gui import updates
+from lxhub.gui.app import MainWindow
+from lxhub.gui.pages.settings import SettingsPage
+from lxhub.gui.updates import Release, Updates
 
 REAL_FETCH = updates.fetch_latest  # the tests replace it, so nothing reaches the network
 

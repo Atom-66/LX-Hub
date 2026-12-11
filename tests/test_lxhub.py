@@ -16,8 +16,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
-from g502hub import about, device, diagnostics, onboard, settings, sharing, udev
-from g502hub.hidpp import CORDED, HidppError
+from lxhub import about, device, diagnostics, onboard, settings, sharing, udev
+from lxhub.hidpp import CORDED, HidppError
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -198,13 +198,13 @@ class TestResponsiveUI(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_window_resizes_across_all_target_resolutions(self):
-        from g502hub.gui.app import MainWindow
-        from g502hub.gui.pages.about import AboutPage
-        from g502hub.gui.pages.profiles import ProfilesPage
-        from g502hub.gui.pages.settings import SettingsPage
+        from lxhub.gui.app import MainWindow
+        from lxhub.gui.pages.about import AboutPage
+        from lxhub.gui.pages.profiles import ProfilesPage
+        from lxhub.gui.pages.settings import SettingsPage
 
-        with mock.patch("g502hub.gui.state.MouseState.start"), \
-             mock.patch("g502hub.gui.rules_engine.RulesEngine.start"):
+        with mock.patch("lxhub.gui.state.MouseState.start"), \
+             mock.patch("lxhub.gui.rules_engine.RulesEngine.start"):
             win = MainWindow()
             try:
                 win.show()

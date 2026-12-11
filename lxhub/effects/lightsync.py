@@ -199,7 +199,7 @@ class LightsyncReceiver:
             self._stopping = False
             self.state, self.error = "running", None
             self._thread = threading.Thread(target=self._read, args=(sock,), daemon=True,
-                                            name="g502hub-lightsync")
+                                            name="lxhub-lightsync")
             self._thread.start()
 
     def stop(self):

@@ -25,7 +25,7 @@ body:
         sudo python3 tools/hidpp_probe.py --report
         ```
 
-        It saves `g502-hub-report.md` in that folder. Paste what's in it here.
+        It saves `lx-hub-report.md` in that folder. Paste what's in it here.
 
         **Wireless mouse?** Run it twice and paste both: once with the mouse on its cable, once through its receiver (move the mouse first so it's awake).
     validations:
@@ -41,6 +41,6 @@ body:
         sudo python3 tools/hidpp_probe.py --buttons
         ```
 
-        It saves `g502-hub-buttons.md`. Paste it here. If it found a button it didn't ask for ("another button"), say which one you pressed.
+        It saves `lx-hub-buttons.md`. Paste it here. If it found a button it didn't ask for ("another button"), say which one you pressed.
     validations:
       required: false

@@ -31,7 +31,7 @@ class Model:
 
     USB product ids: `cable` for the mouse plugged in, `nodes` for the node the kernel gives it
     behind a receiver, `receivers` for the receivers it pairs with. The permission rule is made
-    from these (g502hub/udev.py). Adding a mouse: docs/adding-a-mouse.md.
+    from these (lxhub/udev.py). Adding a mouse: docs/adding-a-mouse.md.
     """
     name: str
     device_id: str

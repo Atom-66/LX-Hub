@@ -399,8 +399,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../pages/assignments.py" line="317"/>
-        <source>G502 Hub does the toggling, so this button does nothing while the app isn&apos;t running.</source>
-        <translation>Aç/kapat işini G502 Hub yapar; bu yüzden uygulama çalışmıyorken bu düğme hiçbir şey yapmaz.</translation>
+        <source>LX-Hub does the toggling, so this button does nothing while the app isn&apos;t running.</source>
+        <translation>Aç/kapat işini LX-Hub yapar; bu yüzden uygulama çalışmıyorken bu düğme hiçbir şey yapmaz.</translation>
     </message>
     <message>
         <location filename="../pages/assignments.py" line="327"/>
@@ -1223,8 +1223,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../pages/lighting.py" line="163"/>
-        <source>Made by G502 Hub while it runs. It keeps running in the tray when you close the window. Turn it off and the mouse goes back to its saved lighting.</source>
-        <translation>G502 Hub çalıştığı sürece üretilir. Pencereyi kapattığınızda uygulama sistem tepsisinde çalışmaya devam eder. Kapatırsanız fare, kayıtlı aydınlatmasına geri döner.</translation>
+        <source>Made by LX-Hub while it runs. It keeps running in the tray when you close the window. Turn it off and the mouse goes back to its saved lighting.</source>
+        <translation>LX-Hub çalıştığı sürece üretilir. Pencereyi kapattığınızda uygulama sistem tepsisinde çalışmaya devam eder. Kapatırsanız fare, kayıtlı aydınlatmasına geri döner.</translation>
     </message>
     <message>
         <location filename="../pages/lighting.py" line="168"/>
@@ -1464,8 +1464,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="134"/>
-        <source>Saved on the mouse, a macro plays on any computer: keys, media keys, clicks, scrolling and waits. Run by G502 Hub, it can also type text, repeat while you hold the button and play steps when you let go, but needs the app running.</source>
-        <translation>Farede kayıtlı bir makro her bilgisayarda çalışır: tuşlar, medya tuşları, tıklamalar, kaydırma ve beklemeler. G502 Hub&apos;ın çalıştırdığı bir makro ayrıca metin yazabilir, düğmeyi basılı tuttuğunuz sürece tekrarlayabilir ve bıraktığınızda adımlar oynatabilir, ancak uygulamanın çalışıyor olması gerekir.</translation>
+        <source>Saved on the mouse, a macro plays on any computer: keys, media keys, clicks, scrolling and waits. Run by LX-Hub, it can also type text, repeat while you hold the button and play steps when you let go, but needs the app running.</source>
+        <translation>Farede kayıtlı bir makro her bilgisayarda çalışır: tuşlar, medya tuşları, tıklamalar, kaydırma ve beklemeler. LX-Hub&apos;ın çalıştırdığı bir makro ayrıca metin yazabilir, düğmeyi basılı tuttuğunuz sürece tekrarlayabilir ve bıraktığınızda adımlar oynatabilir, ancak uygulamanın çalışıyor olması gerekir.</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="140"/>
@@ -1507,8 +1507,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="171"/>
-        <source>Run by G502 Hub</source>
-        <translation>G502 Hub çalıştırır</translation>
+        <source>Run by LX-Hub</source>
+        <translation>LX-Hub çalıştırır</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="175"/>
@@ -1692,8 +1692,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="403"/>
-        <source>Runs from the app, so there&apos;s no size limit. Its button does nothing while G502 Hub isn&apos;t running.</source>
-        <translation>Uygulamadan çalışır, bu yüzden boyut sınırı yoktur. G502 Hub çalışmıyorken düğmesi hiçbir şey yapmaz.</translation>
+        <source>Runs from the app, so there&apos;s no size limit. Its button does nothing while LX-Hub isn&apos;t running.</source>
+        <translation>Uygulamadan çalışır, bu yüzden boyut sınırı yoktur. LX-Hub çalışmıyorken düğmesi hiçbir şey yapmaz.</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="409"/>
@@ -1702,8 +1702,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="412"/>
-        <source>Can&apos;t be saved on the mouse: {error}. Choose “Run by G502 Hub” instead.</source>
-        <translation>Farede kaydedilemiyor: {error}. Bunun yerine “G502 Hub çalıştırır” seçeneğini seçin.</translation>
+        <source>Can&apos;t be saved on the mouse: {error}. Choose “Run by LX-Hub” instead.</source>
+        <translation>Farede kaydedilemiyor: {error}. Bunun yerine “LX-Hub çalıştırır” seçeneğini seçin.</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="420"/>
@@ -1800,8 +1800,8 @@ Devam edilsin mi?</translation>
     </message>
     <message>
         <location filename="../app.py" line="439"/>
-        <source>Welcome to G502 Hub</source>
-        <translation>G502 Hub&apos;a hoş geldiniz</translation>
+        <source>Welcome to LX-Hub</source>
+        <translation>LX-Hub&apos;a hoş geldiniz</translation>
     </message>
     <message>
         <location filename="../app.py" line="440"/>
@@ -1882,8 +1882,8 @@ G-Shift sekmesi her düğmeye ikinci bir işlev verir; bu işlev, G-Shift atanm�
     </message>
     <message>
         <location filename="../app.py" line="472"/>
-        <source>Record keys, clicks, scrolling and waits, then put the macro on a button. Macros saved on the mouse work anywhere; ones run by G502 Hub can also type text and repeat while you hold the button.</source>
-        <translation>Tuşları, tıklamaları, kaydırmayı ve beklemeleri kaydedin, ardından makroyu bir düğmeye atayın. Farede kayıtlı makrolar her yerde çalışır; G502 Hub&apos;ın çalıştırdıkları ayrıca metin yazabilir ve düğmeyi basılı tuttuğunuz sürece tekrarlayabilir.</translation>
+        <source>Record keys, clicks, scrolling and waits, then put the macro on a button. Macros saved on the mouse work anywhere; ones run by LX-Hub can also type text and repeat while you hold the button.</source>
+        <translation>Tuşları, tıklamaları, kaydırmayı ve beklemeleri kaydedin, ardından makroyu bir düğmeye atayın. Farede kayıtlı makrolar her yerde çalışır; LX-Hub&apos;ın çalıştırdıkları ayrıca metin yazabilir ve düğmeyi basılı tuttuğunuz sürece tekrarlayabilir.</translation>
     </message>
     <message>
         <location filename="../app.py" line="476"/>
@@ -1907,13 +1907,13 @@ G-Shift sekmesi her düğmeye ikinci bir işlev verir; bu işlev, G-Shift atanm�
     </message>
     <message>
         <location filename="../app.py" line="483"/>
-        <source>Start G502 Hub with your computer, keep it in the tray, change the language and get updates. The ? button at the top shows this tour again.</source>
-        <translation>G502 Hub&apos;ı bilgisayarınızla başlatın, sistem tepsisinde tutun, dili değiştirin ve güncellemeleri alın. Üstteki ? düğmesi bu turu yeniden gösterir.</translation>
+        <source>Start LX-Hub with your computer, keep it in the tray, change the language and get updates. The ? button at the top shows this tour again.</source>
+        <translation>LX-Hub&apos;ı bilgisayarınızla başlatın, sistem tepsisinde tutun, dili değiştirin ve güncellemeleri alın. Üstteki ? düğmesi bu turu yeniden gösterir.</translation>
     </message>
     <message>
         <location filename="../app.py" line="510"/>
-        <source>Open G502 Hub</source>
-        <translation>G502 Hub&apos;ı aç</translation>
+        <source>Open LX-Hub</source>
+        <translation>LX-Hub&apos;ı aç</translation>
     </message>
     <message>
         <location filename="../app.py" line="512"/>
@@ -1932,18 +1932,18 @@ G-Shift sekmesi her düğmeye ikinci bir işlev verir; bu işlev, G-Shift atanm�
     </message>
     <message>
         <location filename="../app.py" line="540"/>
-        <source>G502 Hub · {effect} on</source>
-        <translation>G502 Hub · {effect} açık</translation>
+        <source>LX-Hub · {effect} on</source>
+        <translation>LX-Hub · {effect} açık</translation>
     </message>
     <message>
         <location filename="../app.py" line="555"/>
-        <source>G502 Hub {version} is out. Update it from Settings.</source>
-        <translation>G502 Hub {version} çıktı. Ayarlar&apos;dan güncelleyin.</translation>
+        <source>LX-Hub {version} is out. Update it from Settings.</source>
+        <translation>LX-Hub {version} çıktı. Ayarlar&apos;dan güncelleyin.</translation>
     </message>
     <message>
         <location filename="../app.py" line="579"/>
-        <source>G502 Hub keeps running in the tray. Quit it from the tray menu.</source>
-        <translation>G502 Hub sistem tepsisinde çalışmaya devam ediyor. Tepsi menüsünden çıkabilirsiniz.</translation>
+        <source>LX-Hub keeps running in the tray. Quit it from the tray menu.</source>
+        <translation>LX-Hub sistem tepsisinde çalışmaya devam ediyor. Tepsi menüsünden çıkabilirsiniz.</translation>
     </message>
 </context>
 <context>
@@ -2342,8 +2342,8 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="56"/>
-        <source>Restart required. Please quit G502 Hub from the tray menu and open it again to apply.</source>
-        <translation>Yeniden başlatma gerekiyor. Değişikliğin uygulanması için G502 Hub&apos;ı tepsi menüsünden kapatıp yeniden açın.</translation>
+        <source>Restart required. Please quit LX-Hub from the tray menu and open it again to apply.</source>
+        <translation>Yeniden başlatma gerekiyor. Değişikliğin uygulanması için LX-Hub&apos;ı tepsi menüsünden kapatıp yeniden açın.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="60"/>
@@ -2352,8 +2352,8 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="61"/>
-        <source>Start G502 Hub when I log in (in the tray)</source>
-        <translation>Oturum açtığımda G502 Hub&apos;ı başlat (sistem tepsisinde)</translation>
+        <source>Start LX-Hub when I log in (in the tray)</source>
+        <translation>Oturum açtığımda LX-Hub&apos;ı başlat (sistem tepsisinde)</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="65"/>
@@ -2362,8 +2362,8 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="69"/>
-        <source>Game rules, macros run by the app, live lighting and the DPI popup only work while G502 Hub runs. Settings saved on the mouse work either way.</source>
-        <translation>Oyun kuralları, uygulamanın çalıştırdığı makrolar, canlı aydınlatma ve DPI açılır penceresi yalnızca G502 Hub çalışırken işler. Farede kayıtlı ayarlar her durumda çalışır.</translation>
+        <source>Game rules, macros run by the app, live lighting and the DPI popup only work while LX-Hub runs. Settings saved on the mouse work either way.</source>
+        <translation>Oyun kuralları, uygulamanın çalıştırdığı makrolar, canlı aydınlatma ve DPI açılır penceresi yalnızca LX-Hub çalışırken işler. Farede kayıtlı ayarlar her durumda çalışır.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="73"/>
@@ -2439,8 +2439,8 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     <message>
         <location filename="../pages/settings.py" line="160"/>
         <location filename="../pages/settings.py" line="214"/>
-        <source>Restart G502 Hub?</source>
-        <translation>G502 Hub yeniden başlatılsın mı?</translation>
+        <source>Restart LX-Hub?</source>
+        <translation>LX-Hub yeniden başlatılsın mı?</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="161"/>
@@ -2459,8 +2459,8 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="172"/>
-        <source>G502 Hub {version} is installed. Restart G502 Hub to use it.</source>
-        <translation>G502 Hub {version} yüklendi. Kullanmak için G502 Hub&apos;ı yeniden başlatın.</translation>
+        <source>LX-Hub {version} is installed. Restart LX-Hub to use it.</source>
+        <translation>LX-Hub {version} yüklendi. Kullanmak için LX-Hub&apos;ı yeniden başlatın.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="174"/>
@@ -2469,8 +2469,8 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="176"/>
-        <source>G502 Hub {version} is out (you have {current}).</source>
-        <translation>G502 Hub {version} çıktı (sizdeki: {current}).</translation>
+        <source>LX-Hub {version} is out (you have {current}).</source>
+        <translation>LX-Hub {version} çıktı (sizdeki: {current}).</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="178"/>
@@ -2489,13 +2489,13 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="184"/>
-        <source>G502 Hub {version} is the latest version.</source>
-        <translation>G502 Hub {version} en son sürüm.</translation>
+        <source>LX-Hub {version} is the latest version.</source>
+        <translation>LX-Hub {version} en son sürüm.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="186"/>
-        <source>You have G502 Hub {version}.</source>
-        <translation>G502 Hub {version} sürümünü kullanıyorsunuz.</translation>
+        <source>You have LX-Hub {version}.</source>
+        <translation>LX-Hub {version} sürümünü kullanıyorsunuz.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="189"/>
@@ -2514,13 +2514,13 @@ Profil biçimi {format}, {sectors} × {size} B dahili bellek</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="215"/>
-        <source>G502 Hub {version} is installed. Restart now to use it?</source>
-        <translation>G502 Hub {version} yüklendi. Kullanmak için şimdi yeniden başlatılsın mı?</translation>
+        <source>LX-Hub {version} is installed. Restart now to use it?</source>
+        <translation>LX-Hub {version} yüklendi. Kullanmak için şimdi yeniden başlatılsın mı?</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="222"/>
-        <source>Logitech&apos;s product photo of the {model}. It&apos;s their image, so G502 Hub doesn&apos;t include it: it was downloaded from logitechg.com the first time the app saw this mouse, and is kept in {path}.</source>
-        <translation>Logitech&apos;in {model} ürün fotoğrafı. Bu onların görseli olduğu için G502 Hub bunu içermez: uygulama bu fareyi ilk gördüğünde logitechg.com&apos;dan indirildi ve {path} konumunda saklanıyor.</translation>
+        <source>Logitech&apos;s product photo of the {model}. It&apos;s their image, so LX-Hub doesn&apos;t include it: it was downloaded from logitechg.com the first time the app saw this mouse, and is kept in {path}.</source>
+        <translation>Logitech&apos;in {model} ürün fotoğrafı. Bu onların görseli olduğu için LX-Hub bunu içermez: uygulama bu fareyi ilk gördüğünde logitechg.com&apos;dan indirildi ve {path} konumunda saklanıyor.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="227"/>

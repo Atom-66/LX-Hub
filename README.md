@@ -2,7 +2,7 @@
 
 An unofficial, native Linux alternative to Logitech G HUB for the Logitech G502 mouse family.
 
-Created and maintained by **ATOM (`Atom-66`)** · [atomicmc.pl](https://atomicmc.pl) · [github.com/Atom-66/LX-Hub](https://github.com/Atom-66/LX-Hub)
+Maintained by **ATOM (`Atom-66`)** · [atomicmc.pl](https://atomicmc.pl) · [github.com/Atom-66/LX-Hub](https://github.com/Atom-66/LX-Hub)
 
 ## Supported mice
 
@@ -40,13 +40,13 @@ sudo install -m644 udev/70-lx-hub.rules /etc/udev/rules.d/70-lx-hub.rules
 sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw
 
 # Run GUI
-python3 -m g502hub.gui
+python3 -m lxhub.gui
 
 # Or CLI
-python3 -m g502hub.cli devices
-python3 -m g502hub.cli info
-python3 -m g502hub.cli profiles
-python3 -m g502hub.cli diagnose
+python3 -m lxhub.cli devices
+python3 -m lxhub.cli info
+python3 -m lxhub.cli profiles
+python3 -m lxhub.cli diagnose
 ```
 
 ## Installing
@@ -67,4 +67,4 @@ Close **Piper** / stop **`ratbagd`** while using LX-Hub, as `ratbagd` can overwr
 
 ## License & Credits
 
-GNU General Public License v3.0 or later ([LICENSE](LICENSE)). See [NOTICE.md](NOTICE.md) for credits to `libratbag`, `Solaar`, `cvuchener/hidpp`, `OpenRGB`, and the Linux `hid-logitech-hidpp` driver.
+GNU General Public License v3.0 or later ([LICENSE](LICENSE)). LX-Hub is maintained by ATOM (`Atom-66`) and is based on G502 Hub, originally authored by Ahmed Saad. See [NOTICE.md](NOTICE.md) for upstream attribution and credits to `libratbag`, `Solaar`, `cvuchener/hidpp`, `OpenRGB`, and the Linux `hid-logitech-hidpp` driver.

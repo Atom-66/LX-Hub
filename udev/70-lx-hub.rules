@@ -1,6 +1,6 @@
 # Give the logged-in user access to the HID++ channel of the Logitech G502 HERO, G502 Proteus
 # Spectrum, G502 LIGHTSPEED, G502 X, G502 X LIGHTSPEED and G502 X PLUS, so LX-Hub can configure
-# the mouse without root. Made from g502hub/device.py by `python3 -m g502hub.udev`.
+# the mouse without root. Made from lxhub/device.py by `python3 -m lxhub.udev`.
 # Mice on their cable
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c08b", TAG+="uaccess"
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c332", TAG+="uaccess"

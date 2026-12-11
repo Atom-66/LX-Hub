@@ -8,8 +8,8 @@ from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication, QWidget
 
-from g502hub.gui import mouse_view, photo, system, widgets
-from g502hub.onboard import LedEffect
+from lxhub.gui import mouse_view, photo, system, widgets
+from lxhub.onboard import LedEffect
 
 
 @pytest.fixture(scope="module")

@@ -1,6 +1,6 @@
 """The permission rule (udev/70-lx-hub.rules), made from the models in device.py.
 
-    python3 -m g502hub.udev > udev/70-lx-hub.rules
+    python3 -m lxhub.udev > udev/70-lx-hub.rules
 
 gui/system.py installs this text, and tests/test_system.py checks that the file in the
 repository is exactly it, so a new Model's ids are covered once the file is regenerated.
@@ -8,6 +8,7 @@ repository is exactly it, so a new Model's ids are covered once the file is rege
 
 import textwrap
 
+from . import brand
 from .device import ALL_MODELS, VID
 
 LINE = 'KERNEL=="hidraw*", SUBSYSTEM=="hidraw", {match}, TAG+="uaccess"'
@@ -29,8 +30,8 @@ def rule():
     names = [m.name for m in ALL_MODELS]
     who = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
     head = textwrap.wrap(f"Give the logged-in user access to the HID++ channel of the Logitech {who}, so "
-                         "LX-Hub can configure the mouse without root. Made from g502hub/device.py by "
-                         "`python3 -m g502hub.udev`.", 96)
+                         f"{brand.APP_NAME} can configure the mouse without root. Made from "
+                         f"{brand.PACKAGE_NAME}/device.py by `python3 -m {brand.PACKAGE_NAME}.udev`.", 96)
     lines = [f"# {line}" for line in head]
     lines += ["# Mice on their cable"]
     lines += [_usb(pid) for pid in _unique(p for m in ALL_MODELS for p in m.cable)]

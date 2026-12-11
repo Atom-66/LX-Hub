@@ -3,9 +3,9 @@ import time
 
 import pytest
 
-from g502hub import keys, macro, macros
-from g502hub.effects import macroplayer, spy
-from g502hub.macros import Macro, MacroError, Step
+from lxhub import keys, macro, macros
+from lxhub.effects import macroplayer, spy
+from lxhub.macros import Macro, MacroError, Step
 
 US = {**{c: (0, keys.KEYS[c]) for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
       **{c.upper(): (0x02, keys.KEYS[c]) for c in "abcdefghijklmnopqrstuvwxyz"},

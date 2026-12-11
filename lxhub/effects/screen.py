@@ -83,7 +83,7 @@ class FramePump:
             self._pipeline.set_state(Gst.State.NULL)
             raise PortalError("Could not start the screen capture pipeline")
         self._running = True
-        self._thread = threading.Thread(target=self._pull, daemon=True, name="g502hub-screen")
+        self._thread = threading.Thread(target=self._pull, daemon=True, name="lxhub-screen")
         self._thread.start()
 
     def stop(self):
@@ -167,7 +167,7 @@ class ScreenCapture:
                 return
             self.state, self.error = "starting", None
             self._stopping = False
-            self._thread = threading.Thread(target=self._run, daemon=True, name="g502hub-portal")
+            self._thread = threading.Thread(target=self._run, daemon=True, name="lxhub-portal")
             self._thread.start()
 
     def stop(self):
@@ -266,7 +266,7 @@ class ScreenCapture:
         cursor_modes = await self._property(bus, "AvailableCursorModes", 0)
 
         async def request(method, signature, body, options):
-            token = "g502hub_" + secrets.token_hex(6)
+            token = "lxhub_" + secrets.token_hex(6)
             path = request_path(bus.unique_name, token)
             options = dict(options, handle_token=Variant("s", token))
             done = asyncio.get_running_loop().create_future()
@@ -302,7 +302,7 @@ class ScreenCapture:
                 raise PortalError(f"The screen share request failed ({method})")
             return results
 
-        session_token = "g502hub_" + secrets.token_hex(6)
+        session_token = "lxhub_" + secrets.token_hex(6)
         results = await request("CreateSession", "a{sv}", [],
                                 {"session_handle_token": Variant("s", session_token)})
         session = results["session_handle"].value

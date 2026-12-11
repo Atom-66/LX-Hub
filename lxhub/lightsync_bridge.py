@@ -15,12 +15,14 @@ import shutil
 import time
 from pathlib import Path
 
+from . import brand
+
 CLSID = "{a6519e67-7632-4375-afdf-caa889744403}"
 BIN_DIR = Path(__file__).with_name("bridge_bin")
 DLL = "LogitechLed.dll"
-FOLDER = "G502 Hub"
-MARKER = "g502hub-lightsync.json"
-BACKUP_SUFFIX = ".g502hub.bak"
+FOLDER = brand.LIGHTSYNC_FOLDER
+MARKER = brand.LIGHTSYNC_MARKER
+BACKUP_SUFFIX = brand.LIGHTSYNC_BACKUP_SUFFIX
 
 # Steam's own tools also get compatdata folders; they aren't games
 TOOLS = re.compile(r"^(Proton\b|Steam Linux Runtime|Steamworks Common Redistributables)")
@@ -178,7 +180,7 @@ def _section(key, value):
 
 
 def _write_atomic(path, text):
-    tmp = path.with_name(path.name + ".g502hub-tmp")
+    tmp = path.with_name(path.name + f".{brand.PACKAGE_NAME}-tmp")
     tmp.write_bytes(text.encode("latin-1"))
     os.replace(tmp, path)
 

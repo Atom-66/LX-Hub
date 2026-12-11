@@ -7,7 +7,7 @@ model with tests built from the owner's data, then have the owner try a test bra
 
 ## 1. Is it a candidate?
 
-G502 Hub edits the mouse's onboard memory, so the mouse must speak HID++ 2.0 and have
+LX-Hub edits the mouse's onboard memory, so the mouse must speak HID++ 2.0 and have
 **0x8100 Onboard Profiles** in a layout `onboard.Profile` knows (formats 2 and 3 today: the
 HERO and Proteus use 2, the X uses 3, same byte layout). Everything else is optional and
 the app adapts:
@@ -31,11 +31,11 @@ someone writes in a plain issue, send them that page or the same commands:
 
 ```
 git clone https://github.com/Atom-66/LX-Hub && cd LX-Hub
-sudo python3 tools/hidpp_probe.py --report     # saves g502-hub-report.md (reads only)
-sudo python3 tools/hidpp_probe.py --buttons    # saves g502-hub-buttons.md
+sudo python3 tools/hidpp_probe.py --report     # saves lx-hub-report.md (reads only)
+sudo python3 tools/hidpp_probe.py --buttons    # saves lx-hub-buttons.md
 ```
 
-- **G502 Hub must be closed** (tray icon > Quit). `--buttons` refuses to run next to it: both
+- **LX-Hub must be closed** (tray icon > Quit). `--buttons` refuses to run next to it: both
   use the Button Spy.
 - **Wireless mice: two reports**, one on the cable and one through the receiver, and the mouse
   must be awake (move it first). The cable gives the id profile files are named after; the
@@ -77,7 +77,7 @@ the X).
 
 For a G502-like mouse (11 buttons, known format), most of it is two entries:
 
-1. **`g502hub/device.py`**: a `Model` in `ALL_MODELS`. It holds everything about the mouse:
+1. **`lxhub/device.py`**: a `Model` in `ALL_MODELS`. It holds everything about the mouse:
 
    ```python
    NEW = Model("G502 LIGHTSPEED", "046d:c08d",      # its DeviceName, and its cable's id
@@ -91,12 +91,12 @@ For a G502-like mouse (11 buttons, known format), most of it is two entries:
    `MODELS`, `RECEIVERS` and the permission rule are all made from `ALL_MODELS`. `name` must
    be what the mouse answers to DeviceName, since that's how it's found behind a receiver
    when the kernel gives it no node of its own.
-2. **Permission rule**: regenerate it with `python3 -m g502hub.udev > udev/70-g502-hub.rules`.
+2. **Permission rule**: regenerate it with `python3 -m lxhub.udev > udev/70-lx-hub.rules`.
    The app installs the same text. Cables and receivers get an `ATTRS{idProduct}` line; the
    mouse's own node gets a `KERNELS=="0003:046D:<PID>.*"` line, which works behind any receiver
    (its own, a POWERPLAY's, …). Users who installed an older rule get "Allow access" again
    the first time they plug the new mouse in (Settings › Device access also offers to update it).
-3. **Photo** (`g502hub/gui/photo.py`): a `Photo` in `PHOTOS` with:
+3. **Photo** (`lxhub/gui/photo.py`): a `Photo` in `PHOTOS` with:
    - Logitech's top-view gallery PNG from `resource.logitechg.com` (2500×2160), plus the
      `crop` and `size` that cut the mouse out of it;
    - `spots`: the hotspot of every button, measured on the cropped picture (copy
@@ -109,7 +109,7 @@ For a G502-like mouse (11 buttons, known format), most of it is two entries:
    the owner confirms them. Draw the spots over the photo to check them: a misplaced spot is
    easy to miss otherwise (the X's tilt-right spot was 28 px off).
 4. **Names**: nothing to do while `positions` maps every button to a HERO slot. Badges,
-   CLI names and macro-card names come from `g502hub/buttons.py`, and translated names from
+   CLI names and macro-card names come from `lxhub/buttons.py`, and translated names from
    `gui/labels.py` `BUTTON_NAMES`. Both are in HERO-slot order, and a test checks that they
    agree.
 5. **Tests**: `tests/test_models.py::test_every_model_has_what_the_app_needs` runs for every
@@ -125,7 +125,7 @@ For a G502-like mouse (11 buttons, known format), most of it is two entries:
    Logitech's photo on `resource.logitechg.com` (same crop as its `Photo`) and hosts none.
 7. **Docs**: the slot map in `docs/protocol.md`, the supported list in `README.md`,
    `website/index.html`, `.github/ISSUE_TEMPLATE/bug_report.yml`, and the descriptions in
-   `pyproject.toml`, `packaging/aur/PKGBUILD` and `.SRCINFO`, `packaging/g502-hub.desktop`
+   `pyproject.toml`, `packaging/aur/PKGBUILD` and `.SRCINFO`, `packaging/pl.atomicmc.lxhub.desktop`
    and `about.py`.
 
 If the mouse differs from the HERO:
@@ -144,10 +144,10 @@ Push the work to a branch (never straight to main for hardware you don't have) a
 owner to try it. The reply that worked on #6:
 
 ```
-To try it, quit G502 Hub first (tray icon > Quit), then:
+To try it, quit LX-Hub first (tray icon > Quit), then:
 
-    cd g502-hub && git fetch && git checkout <branch>
-    python3 -m g502hub.gui
+    cd LX-Hub && git fetch && git checkout <branch>
+    python3 -m lxhub.gui
 
 If it asks for access, click "Allow access". It backs up the mouse's memory before
 it changes anything. Could you check that each button on the Assignments page sits in

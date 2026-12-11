@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from g502hub.effects import gsi
-from g502hub.effects.gsi import GameState
+from lxhub.effects import gsi
+from lxhub.effects.gsi import GameState
 
 FIXTURES = Path(__file__).parent / "fixtures" / "gsi"
 
@@ -135,9 +135,9 @@ def test_libraries_and_games(steam):
     assert games == {"cs2": root / "steamapps/common/Counter-Strike Global Offensive",
                      "dota2": other / "steamapps/common/dota 2 beta"}
     paths = gsi.config_paths(root)
-    assert paths["cs2"].as_posix().endswith("game/csgo/cfg/gamestate_integration_g502hub.cfg")
+    assert paths["cs2"].as_posix().endswith("game/csgo/cfg/gamestate_integration_lxhub.cfg")
     assert paths["dota2"].as_posix().endswith(
-        "game/dota/cfg/gamestate_integration/gamestate_integration_g502hub.cfg")
+        "game/dota/cfg/gamestate_integration/gamestate_integration_lxhub.cfg")
 
 
 def test_install_and_uninstall(steam):

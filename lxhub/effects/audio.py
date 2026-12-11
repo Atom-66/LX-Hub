@@ -153,7 +153,7 @@ class AudioMonitor:
             self._levels, self._beat = None, False
             self.state, self.error = "running", None
             self._thread = threading.Thread(target=self._read, args=(self._proc,), daemon=True,
-                                            name="g502hub-audio")
+                                            name="lxhub-audio")
             self._thread.start()
 
     def stop(self):

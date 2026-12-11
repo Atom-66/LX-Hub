@@ -399,8 +399,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../pages/assignments.py" line="317"/>
-        <source>G502 Hub does the toggling, so this button does nothing while the app isn&apos;t running.</source>
-        <translation>L&apos;alternanza è gestita da G502 Hub, quindi questo pulsante non fa nulla se l&apos;app non è in esecuzione.</translation>
+        <source>LX-Hub does the toggling, so this button does nothing while the app isn&apos;t running.</source>
+        <translation>L&apos;alternanza è gestita da LX-Hub, quindi questo pulsante non fa nulla se l&apos;app non è in esecuzione.</translation>
     </message>
     <message>
         <location filename="../pages/assignments.py" line="327"/>
@@ -1223,8 +1223,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../pages/lighting.py" line="163"/>
-        <source>Made by G502 Hub while it runs. It keeps running in the tray when you close the window. Turn it off and the mouse goes back to its saved lighting.</source>
-        <translation>Generati da G502 Hub mentre è in esecuzione. Quando chiudi la finestra, resta attivo nell&apos;area di notifica. Disattivali e il mouse torna all&apos;illuminazione salvata.</translation>
+        <source>Made by LX-Hub while it runs. It keeps running in the tray when you close the window. Turn it off and the mouse goes back to its saved lighting.</source>
+        <translation>Generati da LX-Hub mentre è in esecuzione. Quando chiudi la finestra, resta attivo nell&apos;area di notifica. Disattivali e il mouse torna all&apos;illuminazione salvata.</translation>
     </message>
     <message>
         <location filename="../pages/lighting.py" line="168"/>
@@ -1464,8 +1464,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="134"/>
-        <source>Saved on the mouse, a macro plays on any computer: keys, media keys, clicks, scrolling and waits. Run by G502 Hub, it can also type text, repeat while you hold the button and play steps when you let go, but needs the app running.</source>
-        <translation>Salvata sul mouse, una macro funziona su qualsiasi computer: tasti, tasti multimediali, clic, scorrimento e attese. Eseguita da G502 Hub, può anche digitare testo, ripetersi mentre tieni premuto il pulsante ed eseguire passaggi al rilascio, ma richiede che l&apos;app sia in esecuzione.</translation>
+        <source>Saved on the mouse, a macro plays on any computer: keys, media keys, clicks, scrolling and waits. Run by LX-Hub, it can also type text, repeat while you hold the button and play steps when you let go, but needs the app running.</source>
+        <translation>Salvata sul mouse, una macro funziona su qualsiasi computer: tasti, tasti multimediali, clic, scorrimento e attese. Eseguita da LX-Hub, può anche digitare testo, ripetersi mentre tieni premuto il pulsante ed eseguire passaggi al rilascio, ma richiede che l&apos;app sia in esecuzione.</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="140"/>
@@ -1507,8 +1507,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="171"/>
-        <source>Run by G502 Hub</source>
-        <translation>Eseguita da G502 Hub</translation>
+        <source>Run by LX-Hub</source>
+        <translation>Eseguita da LX-Hub</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="175"/>
@@ -1692,8 +1692,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="403"/>
-        <source>Runs from the app, so there&apos;s no size limit. Its button does nothing while G502 Hub isn&apos;t running.</source>
-        <translation>Viene eseguita dall&apos;app, quindi non ci sono limiti di dimensione. Il suo pulsante non fa nulla se G502 Hub non è in esecuzione.</translation>
+        <source>Runs from the app, so there&apos;s no size limit. Its button does nothing while LX-Hub isn&apos;t running.</source>
+        <translation>Viene eseguita dall&apos;app, quindi non ci sono limiti di dimensione. Il suo pulsante non fa nulla se LX-Hub non è in esecuzione.</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="409"/>
@@ -1702,8 +1702,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="412"/>
-        <source>Can&apos;t be saved on the mouse: {error}. Choose “Run by G502 Hub” instead.</source>
-        <translation>Impossibile salvarla sul mouse: {error}. Scegli invece “Eseguita da G502 Hub”.</translation>
+        <source>Can&apos;t be saved on the mouse: {error}. Choose “Run by LX-Hub” instead.</source>
+        <translation>Impossibile salvarla sul mouse: {error}. Scegli invece “Eseguita da LX-Hub”.</translation>
     </message>
     <message>
         <location filename="../pages/macros.py" line="420"/>
@@ -1800,8 +1800,8 @@ Continuare?</translation>
     </message>
     <message>
         <location filename="../app.py" line="439"/>
-        <source>Welcome to G502 Hub</source>
-        <translation>Ti diamo il benvenuto in G502 Hub</translation>
+        <source>Welcome to LX-Hub</source>
+        <translation>Ti diamo il benvenuto in LX-Hub</translation>
     </message>
     <message>
         <location filename="../app.py" line="440"/>
@@ -1882,8 +1882,8 @@ La scheda G-Shift dà a ogni pulsante una seconda azione, usata mentre tieni pre
     </message>
     <message>
         <location filename="../app.py" line="472"/>
-        <source>Record keys, clicks, scrolling and waits, then put the macro on a button. Macros saved on the mouse work anywhere; ones run by G502 Hub can also type text and repeat while you hold the button.</source>
-        <translation>Registra tasti, clic, scorrimento e attese, poi assegna la macro a un pulsante. Le macro salvate sul mouse funzionano ovunque; quelle eseguite da G502 Hub possono anche digitare testo e ripetersi mentre tieni premuto il pulsante.</translation>
+        <source>Record keys, clicks, scrolling and waits, then put the macro on a button. Macros saved on the mouse work anywhere; ones run by LX-Hub can also type text and repeat while you hold the button.</source>
+        <translation>Registra tasti, clic, scorrimento e attese, poi assegna la macro a un pulsante. Le macro salvate sul mouse funzionano ovunque; quelle eseguite da LX-Hub possono anche digitare testo e ripetersi mentre tieni premuto il pulsante.</translation>
     </message>
     <message>
         <location filename="../app.py" line="476"/>
@@ -1907,13 +1907,13 @@ La scheda G-Shift dà a ogni pulsante una seconda azione, usata mentre tieni pre
     </message>
     <message>
         <location filename="../app.py" line="483"/>
-        <source>Start G502 Hub with your computer, keep it in the tray, change the language and get updates. The ? button at the top shows this tour again.</source>
-        <translation>Avvia G502 Hub insieme al computer, tienilo nell&apos;area di notifica, cambia lingua e ricevi gli aggiornamenti. Il pulsante ? in alto mostra di nuovo questo tour.</translation>
+        <source>Start LX-Hub with your computer, keep it in the tray, change the language and get updates. The ? button at the top shows this tour again.</source>
+        <translation>Avvia LX-Hub insieme al computer, tienilo nell&apos;area di notifica, cambia lingua e ricevi gli aggiornamenti. Il pulsante ? in alto mostra di nuovo questo tour.</translation>
     </message>
     <message>
         <location filename="../app.py" line="510"/>
-        <source>Open G502 Hub</source>
-        <translation>Apri G502 Hub</translation>
+        <source>Open LX-Hub</source>
+        <translation>Apri LX-Hub</translation>
     </message>
     <message>
         <location filename="../app.py" line="512"/>
@@ -1932,18 +1932,18 @@ La scheda G-Shift dà a ogni pulsante una seconda azione, usata mentre tieni pre
     </message>
     <message>
         <location filename="../app.py" line="540"/>
-        <source>G502 Hub · {effect} on</source>
-        <translation>G502 Hub · {effect} attivo</translation>
+        <source>LX-Hub · {effect} on</source>
+        <translation>LX-Hub · {effect} attivo</translation>
     </message>
     <message>
         <location filename="../app.py" line="555"/>
-        <source>G502 Hub {version} is out. Update it from Settings.</source>
-        <translation>È disponibile G502 Hub {version}. Aggiornalo dalle Impostazioni.</translation>
+        <source>LX-Hub {version} is out. Update it from Settings.</source>
+        <translation>È disponibile LX-Hub {version}. Aggiornalo dalle Impostazioni.</translation>
     </message>
     <message>
         <location filename="../app.py" line="579"/>
-        <source>G502 Hub keeps running in the tray. Quit it from the tray menu.</source>
-        <translation>G502 Hub resta in esecuzione nell&apos;area di notifica. Per chiuderlo usa il menu dell&apos;area di notifica.</translation>
+        <source>LX-Hub keeps running in the tray. Quit it from the tray menu.</source>
+        <translation>LX-Hub resta in esecuzione nell&apos;area di notifica. Per chiuderlo usa il menu dell&apos;area di notifica.</translation>
     </message>
 </context>
 <context>
@@ -2342,8 +2342,8 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="56"/>
-        <source>Restart required. Please quit G502 Hub from the tray menu and open it again to apply.</source>
-        <translation>Riavvio necessario. Esci da G502 Hub dal menu dell&apos;area di notifica e riaprilo per applicare la modifica.</translation>
+        <source>Restart required. Please quit LX-Hub from the tray menu and open it again to apply.</source>
+        <translation>Riavvio necessario. Esci da LX-Hub dal menu dell&apos;area di notifica e riaprilo per applicare la modifica.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="60"/>
@@ -2352,8 +2352,8 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="61"/>
-        <source>Start G502 Hub when I log in (in the tray)</source>
-        <translation>Avvia G502 Hub all&apos;accesso (nell&apos;area di notifica)</translation>
+        <source>Start LX-Hub when I log in (in the tray)</source>
+        <translation>Avvia LX-Hub all&apos;accesso (nell&apos;area di notifica)</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="65"/>
@@ -2362,8 +2362,8 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="69"/>
-        <source>Game rules, macros run by the app, live lighting and the DPI popup only work while G502 Hub runs. Settings saved on the mouse work either way.</source>
-        <translation>Le regole per giochi e app, le macro eseguite dall&apos;app, l&apos;illuminazione live e il popup DPI funzionano solo mentre G502 Hub è in esecuzione. Le impostazioni salvate sul mouse funzionano comunque.</translation>
+        <source>Game rules, macros run by the app, live lighting and the DPI popup only work while LX-Hub runs. Settings saved on the mouse work either way.</source>
+        <translation>Le regole per giochi e app, le macro eseguite dall&apos;app, l&apos;illuminazione live e il popup DPI funzionano solo mentre LX-Hub è in esecuzione. Le impostazioni salvate sul mouse funzionano comunque.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="73"/>
@@ -2439,8 +2439,8 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     <message>
         <location filename="../pages/settings.py" line="160"/>
         <location filename="../pages/settings.py" line="214"/>
-        <source>Restart G502 Hub?</source>
-        <translation>Riavviare G502 Hub?</translation>
+        <source>Restart LX-Hub?</source>
+        <translation>Riavviare LX-Hub?</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="161"/>
@@ -2459,8 +2459,8 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="172"/>
-        <source>G502 Hub {version} is installed. Restart G502 Hub to use it.</source>
-        <translation>G502 Hub {version} è installato. Riavvia G502 Hub per usarlo.</translation>
+        <source>LX-Hub {version} is installed. Restart LX-Hub to use it.</source>
+        <translation>LX-Hub {version} è installato. Riavvia LX-Hub per usarlo.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="174"/>
@@ -2469,8 +2469,8 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="176"/>
-        <source>G502 Hub {version} is out (you have {current}).</source>
-        <translation>È disponibile G502 Hub {version} (hai la {current}).</translation>
+        <source>LX-Hub {version} is out (you have {current}).</source>
+        <translation>È disponibile LX-Hub {version} (hai la {current}).</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="178"/>
@@ -2489,13 +2489,13 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="184"/>
-        <source>G502 Hub {version} is the latest version.</source>
-        <translation>G502 Hub {version} è l&apos;ultima versione.</translation>
+        <source>LX-Hub {version} is the latest version.</source>
+        <translation>LX-Hub {version} è l&apos;ultima versione.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="186"/>
-        <source>You have G502 Hub {version}.</source>
-        <translation>Hai G502 Hub {version}.</translation>
+        <source>You have LX-Hub {version}.</source>
+        <translation>Hai LX-Hub {version}.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="189"/>
@@ -2514,13 +2514,13 @@ Formato profilo {format}, memoria integrata da {sectors} × {size} B</translatio
     </message>
     <message>
         <location filename="../pages/settings.py" line="215"/>
-        <source>G502 Hub {version} is installed. Restart now to use it?</source>
-        <translation>G502 Hub {version} è installato. Riavviare ora per usarlo?</translation>
+        <source>LX-Hub {version} is installed. Restart now to use it?</source>
+        <translation>LX-Hub {version} è installato. Riavviare ora per usarlo?</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="222"/>
-        <source>Logitech&apos;s product photo of the {model}. It&apos;s their image, so G502 Hub doesn&apos;t include it: it was downloaded from logitechg.com the first time the app saw this mouse, and is kept in {path}.</source>
-        <translation>Foto prodotto del {model} di Logitech. L&apos;immagine è loro, quindi G502 Hub non la include: è stata scaricata da logitechg.com la prima volta che l&apos;app ha rilevato questo mouse ed è conservata in {path}.</translation>
+        <source>Logitech&apos;s product photo of the {model}. It&apos;s their image, so LX-Hub doesn&apos;t include it: it was downloaded from logitechg.com the first time the app saw this mouse, and is kept in {path}.</source>
+        <translation>Foto prodotto del {model} di Logitech. L&apos;immagine è loro, quindi LX-Hub non la include: è stata scaricata da logitechg.com la prima volta che l&apos;app ha rilevato questo mouse ed è conservata in {path}.</translation>
     </message>
     <message>
         <location filename="../pages/settings.py" line="227"/>

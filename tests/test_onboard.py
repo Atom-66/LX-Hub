@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from g502hub import macro, onboard
-from g502hub.device import parse_dpi_list
-from g502hub.onboard import (Binding, Consumer, Directory, Key, LedEffect, MouseButton,
+from lxhub import macro, onboard
+from lxhub.device import parse_dpi_list
+from lxhub.onboard import (Binding, Consumer, Directory, Key, LedEffect, MouseButton,
                              Profile, Special, Unassigned)
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures/onboard-c08b.json").read_text())

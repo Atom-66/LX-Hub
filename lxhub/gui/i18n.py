@@ -1,4 +1,4 @@
-"""Internationalization (i18n) support for G502 Hub."""
+"""Internationalization (i18n) support for LX-Hub."""
 
 from pathlib import Path
 

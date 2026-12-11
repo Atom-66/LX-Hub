@@ -18,12 +18,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from math import cos, exp, pi, sin
 from pathlib import Path
 
-from .. import lightfx
+from .. import brand, lightfx
 
 PORT = 41502
-TOKEN = "g502hub"
+TOKEN = brand.GSI_TOKEN
 STALE_S = 10.0  # latest() returns None after this long without a POST
-CFG_NAME = "gamestate_integration_g502hub.cfg"
+CFG_NAME = brand.GSI_CFG_NAME
 APP_IDS = {"cs2": 730, "dota2": 570}
 CFG_DIRS = {"cs2": "game/csgo/cfg", "dota2": "game/dota/cfg/gamestate_integration"}
 DATA = {

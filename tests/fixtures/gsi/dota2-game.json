@@ -10,5 +10,5 @@
            "mana": 520, "max_mana": 1300, "mana_percent": 40, "silenced": false, "stunned": false,
            "disarmed": false, "magicimmune": false, "hexed": false, "muted": false, "break": false,
            "smoked": false, "has_debuff": false},
-  "auth": {"token": "g502hub"}
+  "auth": {"token": "lxhub"}
 }

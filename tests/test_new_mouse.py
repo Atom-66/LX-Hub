@@ -4,7 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 
-from g502hub import device
+from lxhub import device
 
 TOOLS = Path(__file__).parent.parent / "tools"
 spec = importlib.util.spec_from_file_location("new_mouse", TOOLS / "new_mouse.py")
@@ -32,7 +32,7 @@ def x_report():
                     "description": X["description"], "mode": "onboard", "active_sector": 1,
                     "directory": sectors[0], "active_profile": sectors[1]},
     }
-    lines = ["G502 Hub probe report, 2026-12-09", "", "HID++ interfaces:",
+    lines = ["LX-Hub probe report, 2026-12-09", "", "HID++ interfaces:",
              "  /dev/hidraw3   046d:c547  Logitech USB Receiver  (logitech-djreceiver)",
              "  /dev/hidraw7   046d:409f  Logitech G502 X LS  (logitech-hidpp-device)", "",
              "== /dev/hidraw3  046d:c547  Logitech USB Receiver",

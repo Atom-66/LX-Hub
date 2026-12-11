@@ -1,4 +1,4 @@
-/* Wire format between the LogitechLed.dll stand-in and G502 Hub.
+/* Wire format between the LogitechLed.dll stand-in and LX-Hub.
  *
  * One UDP datagram per SDK call, sent to 127.0.0.1:LS_PORT.
  * Little endian. Header: 'L' 'S' LS_VERSION op, then the caller's process id
@@ -6,7 +6,7 @@
  * bytes after the header (as the game passed it, up to LS_NAME_MAX).
  * Colors are the SDK's percentages, 0-100.
  *
- * g502hub/effects/lightsync.py mirrors these values; a test checks they match.
+ * lxhub/effects/lightsync.py mirrors these values; a test checks they match.
  */
 
 #define LS_PORT 41503

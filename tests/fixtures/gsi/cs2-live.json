@@ -10,5 +10,5 @@
              "activity": "playing",
              "state": {"health": 100, "armor": 100, "helmet": true, "flashed": 0, "smoked": 0, "burning": 0,
                        "money": 2350, "round_kills": 0, "round_killhs": 0, "equip_value": 4700}},
-  "auth": {"token": "g502hub"}
+  "auth": {"token": "lxhub"}
 }

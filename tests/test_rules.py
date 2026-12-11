@@ -1,6 +1,6 @@
-from g502hub import rules
-from g502hub.context import Context, Game, Media
-from g502hub.rules import Rule
+from lxhub import rules
+from lxhub.context import Context, Game, Media
+from lxhub.rules import Rule
 
 
 def ctx(app="", title="", game=None, media=()):

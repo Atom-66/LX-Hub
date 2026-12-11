@@ -8,8 +8,8 @@ from PySide6.QtGui import QKeyEvent  # noqa: E402
 from PySide6.QtCore import QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget  # noqa: E402
 
-from g502hub.gui.pages.sensitivity import MARKER_GAP, DpiTrack  # noqa: E402
-from g502hub.gui.tour import PADDING, Step, Tour  # noqa: E402
+from lxhub.gui.pages.sensitivity import MARKER_GAP, DpiTrack  # noqa: E402
+from lxhub.gui.tour import PADDING, Step, Tour  # noqa: E402
 
 
 @pytest.fixture(scope="module")

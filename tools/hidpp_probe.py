@@ -12,6 +12,7 @@ import glob
 import json
 import os
 import platform
+import json
 import re
 import select
 import signal
@@ -23,8 +24,14 @@ SHORT, LONG = 0x10, 0x11
 SIZES = {SHORT: 7, LONG: 20}
 SW_ID = 0x0A  # arbitrary, echoed back so we can match replies to requests
 CORDED = 0xFF
-REPORT_FILE = "g502-hub-report.md"
-BUTTONS_FILE = "g502-hub-buttons.md"
+try:
+    _BRAND = json.loads((Path(__file__).resolve().parent.parent / "lxhub" / "brand.json").read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    _BRAND = {}
+APP_NAME = _BRAND.get("app_name", "LX-Hub")
+UDEV_RULE_NAME = _BRAND.get("udev_rule_name", "70-lx-hub.rules")
+REPORT_FILE = _BRAND.get("report_file", "lx-hub-report.md")
+BUTTONS_FILE = _BRAND.get("buttons_file", "lx-hub-buttons.md")
 
 FEATURE_NAMES = {
     0x0000: "Root", 0x0001: "FeatureSet", 0x0002: "FeatureInfo",
@@ -77,7 +84,7 @@ BUTTON_GUIDE = [
     "the button behind that one",
 ]
 # The G502 HERO's button slot for each of them (its G1…G9 and tilts): tools/new_mouse.py turns a
-# --buttons answer into the Model.positions of g502hub/device.py with this. Keep the two lists aligned.
+# --buttons answer into the Model.positions of lxhub/device.py with this. Keep the two lists aligned.
 GUIDE_HERO_SLOTS = [0, 1, 2, 10, 9, 3, 4, 5, 7, 6]
 
 
@@ -405,11 +412,11 @@ def system_lines():
         distro = "?"
     root = Path(__file__).resolve().parent.parent
     try:
-        version = re.search(r'__version__ = "([^"]+)"', (root / "g502hub" / "__init__.py").read_text())[1]
-    except (OSError, TypeError):
+        version = json.loads((root / "lxhub" / "brand.json").read_text(encoding="utf-8")).get("version", "?")
+    except (OSError, ValueError):
         version = "?"
     return [f"System: {distro}, kernel {platform.release()}, Python {platform.python_version()}",
-            f"G502 Hub: {version}, probe from commit {checkout_commit(root)}"]
+            f"{APP_NAME}: {version}, probe from commit {checkout_commit(root)}"]
 
 
 def checkout_commit(root):
@@ -458,10 +465,10 @@ def group_answers(answers):
 
 def report(vid, nodes, open_device=Device):
     """Everything about every HID++ node in nodes, as (lines, results)."""
-    lines = [f"G502 Hub probe report, {datetime.date.today()}", *system_lines(), "",
+    lines = [f"{APP_NAME} probe report, {datetime.date.today()}", *system_lines(), "",
              "Logitech USB devices:"]
     lines += [f"  {vid:04x}:{pid:04x}  {name}" for pid, name in usb_devices(vid)] or ["  none"]
-    for rule in ("/etc/udev/rules.d/70-g502-hub.rules", "/usr/lib/udev/rules.d/70-g502-hub.rules"):
+    for rule in (f"/etc/udev/rules.d/{UDEV_RULE_NAME}", f"/usr/lib/udev/rules.d/{UDEV_RULE_NAME}"):
         if os.path.exists(rule):
             lines.append(f"Permission rule: {rule}")
             break
@@ -521,7 +528,7 @@ def save_for_issue(filename, title, lines):
 # ------------------------------------------------------------ --buttons
 
 def app_running():
-    """True if G502 Hub's window or tray app is running: it starts and stops the same spy."""
+    """True if LX-Hub's window or tray app is running: it starts and stops the same spy."""
     for cmdline in glob.glob("/proc/[0-9]*/cmdline"):
         try:
             with open(cmdline, "rb") as f:
@@ -529,7 +536,7 @@ def app_running():
         except OSError:
             continue
         argv = args.split(b"\0")
-        if b"g502hub.gui" in argv or any(os.path.basename(a) == b"g502hub-gui" for a in argv[:2]):
+        if b"lxhub.gui" in argv or any(os.path.basename(a) == b"lxhub-gui" for a in argv[:2]):
             return True
     return False
 
@@ -614,7 +621,7 @@ def open_or_exit(path):
     try:
         return Device(path)
     except PermissionError:
-        sys.exit(f"Permission denied on {path}: run it with sudo, or install udev/70-g502-hub.rules first.")
+        sys.exit(f"Permission denied on {path}: run it with sudo, or install udev/{UDEV_RULE_NAME} first.")
 
 
 def main():
@@ -653,7 +660,7 @@ def main():
         return
 
     if args.buttons and app_running():
-        sys.exit("G502 Hub is running. Quit it first (tray icon > Quit): it uses the same button feature.")
+        sys.exit(f"{APP_NAME} is running. Quit it first (tray icon > Quit): it uses the same button feature.")
 
     path = args.hidraw or find_hidpp_hidraw(args.vid, args.pid)
     if not path:

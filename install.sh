@@ -47,7 +47,7 @@ printf '\n%s  LX-HUB%s  %sinstaller (atomicmc.pl)%s\n\n' "$bold" "$reset" "$dim"
 
 # ------------------------------------------------------------ dependencies
 say "Installing dependencies"
-if [ -n "${LXHUB_SKIP_DEPS:-${G502HUB_SKIP_DEPS:-}}" ]; then
+if [ -n "${LXHUB_SKIP_DEPS:-}" ]; then
     note "skipped (LXHUB_SKIP_DEPS is set)"
 elif have pacman; then
     $SUDO pacman -S --needed --noconfirm git python pyside6 python-numpy python-gobject python-dbus-fast python-evdev \
@@ -101,5 +101,5 @@ sh "$APP/tools/install-desktop.sh" >/dev/null
 note "$MENU"
 
 printf '\n%s  Done!%s Open %sLX-Hub%s from your applications menu, or run:\n' "$bold" "$reset" "$bold" "$reset"
-printf '    PYTHONPATH=%s python3 -m g502hub.gui\n\n' "$APP"
+printf '    PYTHONPATH=%s python3 -m lxhub.gui\n\n' "$APP"
 note "Close Piper / ratbagd while using it: it overwrites the mouse's G-Shift layer."

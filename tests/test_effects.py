@@ -8,8 +8,8 @@ import time
 import numpy as np
 import pytest
 
-from g502hub.effects.audio import Analyzer
-from g502hub.effects.screen import (FramePump, ScreenCapture, pipeline_description, request_path,
+from lxhub.effects.audio import Analyzer
+from lxhub.effects.screen import (FramePump, ScreenCapture, pipeline_description, request_path,
                                     rgb_from_buffer, session_path)
 
 RATE = 44100

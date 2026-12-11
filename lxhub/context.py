@@ -14,9 +14,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import brand
+
 KWIN_SCRIPT = Path(__file__).with_name("kwin") / "activewindow.js"
-KWIN_PLUGIN = "g502hub-activewindow"
-CONTEXT_IFACE = "io.github.g502hub.Context"
+KWIN_PLUGIN = brand.KWIN_PLUGIN
+CONTEXT_IFACE = brand.DBUS_CONTEXT_IFACE
 MPRIS_PREFIX = "org.mpris.MediaPlayer2."
 STEAM_SCAN_S = 2.0
 # Steam's own runtimes, run with a SteamAppId of their own
@@ -317,7 +319,9 @@ def media_from_props(player, identity, props):
 
 
 def kwin_script_source(service):
-    return KWIN_SCRIPT.read_text().replace("%SERVICE%", service)
+    return (KWIN_SCRIPT.read_text()
+            .replace("%SERVICE%", service)
+            .replace("%IFACE%", CONTEXT_IFACE))
 
 
 # ------------------------------------------------------------ D-Bus
@@ -370,7 +374,7 @@ class ContextWatcher:
             return
         self._stop.clear()
         for target in (self._dbus_thread, self._steam_thread):
-            t = threading.Thread(target=target, daemon=True, name=f"g502hub-{target.__name__}")
+            t = threading.Thread(target=target, daemon=True, name=f"{brand.PACKAGE_NAME}-{target.__name__}")
             t.start()
             self._threads.append(t)
 
@@ -470,7 +474,7 @@ class ContextWatcher:
 
         bus.export("/Context", _context_interface(on_window))
         runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
-        self._script_path = runtime / f"g502hub-activewindow-{os.getpid()}.js"
+        self._script_path = runtime / f"{KWIN_PLUGIN}-{os.getpid()}.js"
         self._script_path.write_text(kwin_script_source(bus.unique_name))
         kwin = ("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
         loaded = await self._call(bus, *kwin, "isScriptLoaded", "s", [KWIN_PLUGIN])

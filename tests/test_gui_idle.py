@@ -12,12 +12,12 @@ from PySide6.QtCore import QObject, QThread, Signal
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication, QWidget
 
-from g502hub import macros
-from g502hub.effects import macroplayer, spy
-from g502hub.gui import macro_engine
-from g502hub.gui import mouse_view
-from g502hub import keys
-from g502hub.onboard import Consumer, Disabled, Key, LedEffect, MouseButton
+from lxhub import macros
+from lxhub.effects import macroplayer, spy
+from lxhub.gui import macro_engine
+from lxhub.gui import mouse_view
+from lxhub import keys
+from lxhub.onboard import Consumer, Disabled, Key, LedEffect, MouseButton
 
 
 @pytest.fixture(scope="module")

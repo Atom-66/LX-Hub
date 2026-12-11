@@ -4,7 +4,7 @@ import argparse
 import sys
 import time
 
-from . import backup, keys, onboard
+from . import backup, brand, keys, onboard
 from .buttons import HERO_BUTTONS
 from .device import MODE_HOST, MODE_ONBOARD, ROM, DeviceNotFound, G502, find_mice
 from .hidpp import HidppError
@@ -314,7 +314,7 @@ def cmd_spy(dev, args):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="lxhub", description=__doc__)
+    ap = argparse.ArgumentParser(prog=brand.CLI_NAME, description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("devices", help="list all connected supported mice")
@@ -408,7 +408,7 @@ def main(argv=None):
         with G502() as dev:
             args.func(dev, args)
     except (DeviceNotFound, ValueError, IOError, HidppError, TimeoutError) as e:
-        sys.exit(f"lxhub: {e}")
+        sys.exit(f"{brand.CLI_NAME}: {e}")
 
 
 if __name__ == "__main__":

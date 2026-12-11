@@ -35,5 +35,5 @@ body:
     id: logs
     attributes:
       label: Terminal output
-      description: Optional. Start the app from a terminal with `python3 -m g502hub.gui` (or `lxhub-gui`) and paste any errors.
+      description: Optional. Start the app from a terminal with `python3 -m lxhub.gui` (or `lxhub-gui`) and paste any errors.
       render: text

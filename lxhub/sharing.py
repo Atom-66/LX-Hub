@@ -2,10 +2,10 @@
 
 import json
 
-from . import __version__, onboard
+from . import __version__, brand, onboard
 
-FORMAT = "lx-hub-profile"
-LEGACY_FORMATS = ("g502-hub-profile",)
+FORMAT = brand.PROFILE_FORMAT
+LEGACY_FORMATS = brand.LEGACY_PROFILE_FORMATS
 VERSION = 1
 DEVICE = "046d:c08b"  # the G502 HERO; G502.device_id for the mouse in use
 SUFFIX = ".g502profile"
@@ -29,7 +29,7 @@ def export(profile, device=DEVICE):
         "gshift": [b.describe() for b in profile.gshift[:11]],
     }
     return json.dumps({"format": FORMAT, "version": VERSION, "device": device,
-                       "app": f"LX-Hub {__version__}", "summary": summary,
+                       "app": f"{brand.APP_NAME} {__version__}", "summary": summary,
                        "sector": data.hex()}, indent=2) + "\n"
 
 

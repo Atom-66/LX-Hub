@@ -1,26 +1,33 @@
-"""Who made this, and where to find it. Shown on the About page."""
+"""Project identity, attribution and links shown on the About page.
 
-from . import __version__
+All brand constants come from lxhub.brand (backed by lxhub/brand.json).
+"""
 
-APP_NAME = "LX-Hub"
-APP_SLUG = "lx-hub"
-APP_ID = "pl.atomicmc.lxhub"
-TAGLINE = "An unofficial Logitech G HUB alternative for Linux"
-VERSION = __version__
-AUTHOR = "ATOM (Atom-66)"
+from . import brand
+
+APP_NAME = brand.APP_NAME
+APP_SLUG = brand.APP_SLUG
+APP_ID = brand.APP_ID
+TAGLINE = brand.TAGLINE
+VERSION = brand.VERSION
+MAINTAINER = brand.MAINTAINER
+AUTHOR = brand.MAINTAINER  # alias kept for callers expecting about.AUTHOR
+ORIGINAL_PROJECT = brand.ORIGINAL_PROJECT
+ORIGINAL_AUTHOR = brand.ORIGINAL_AUTHOR
 
 # Links on the About page; empty ones are hidden.
-GITHUB = "Atom-66"
-REPO_NAME = "LX-Hub"
+GITHUB = brand.GITHUB_OWNER
+REPO_NAME = brand.GITHUB_REPO
 REDDIT = ""
 DONATE = ""
-SITE = "https://atomicmc.pl"
-AUTHOR_SITE = "https://atomicmc.pl"
+SITE = brand.SITE_URL
+AUTHOR_SITE = brand.SITE_URL
 LINKEDIN = ""
 
 DISCLAIMER = (
-    "An unofficial, independent project by ATOM (Atom-66) at atomicmc.pl, "
-    "released as free software under the GNU GPL v3 or later. "
+    f"{APP_NAME} is an unofficial, independent project maintained by {MAINTAINER} at {brand.SITE_DOMAIN}, "
+    f"released as free software under the GNU GPL v3 or later "
+    f"(based on {ORIGINAL_PROJECT}, originally authored by {ORIGINAL_AUTHOR}). "
     "Not affiliated with, endorsed or supported by Logitech. Logitech, Logitech G, G HUB, "
     "LIGHTSYNC, HERO and G502 are trademarks of Logitech Europe S.A.; Counter-Strike 2, "
     "Dota 2 and Steam are trademarks of Valve Corporation. The mouse photo is Logitech's, "
@@ -59,7 +66,7 @@ def author_links():
     return [
         (label, url)
         for label, url in (
-            ("atomicmc.pl", AUTHOR_SITE),
+            (brand.SITE_DOMAIN, AUTHOR_SITE),
             ("GitHub", f"https://github.com/{GITHUB}" if GITHUB else ""),
             ("LinkedIn", LINKEDIN),
         )

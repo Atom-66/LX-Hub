@@ -28,15 +28,15 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp(prefix="g502hub-shots-")
+os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp(prefix="lxhub-shots-")
 os.environ.setdefault("QT_SCALE_FACTOR", "2")
 
 from PySide6.QtCore import Qt, QTimer  # noqa: E402
 from PySide6.QtGui import QColor  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from g502hub import backup, context, device, onboard, settings  # noqa: E402
-from g502hub.rules import Rule  # noqa: E402
+from lxhub import backup, context, device, onboard, settings  # noqa: E402
+from lxhub.rules import Rule  # noqa: E402
 
 FULL = ROOT / "docs" / "screenshots"
 SITE = ROOT / "website" / "screenshots"
@@ -59,7 +59,7 @@ class FixtureMouse(device.G502):
     hold get a copy of its first profile; writes stay in memory."""
 
     def __init__(self, *a, **k):
-        from g502hub.gui.photo import PHOTOS
+        from lxhub.gui.photo import PHOTOS
         pid = MODEL.device_id.split(":")[1]
         fixtures = ROOT / "tests" / "fixtures"
         dump = next(p for p in (fixtures / f"onboard-{pid}.json", fixtures / f"onboard-{pid}-probe.json") if p.exists())
@@ -149,7 +149,7 @@ class FixtureMouse(device.G502):
 
 
 if MODEL:
-    from g502hub.gui import state as gui_state
+    from lxhub.gui import state as gui_state
     gui_state.G502 = FixtureMouse
     backup.save = lambda *a, **k: None  # never into the real backups folder
 
@@ -186,8 +186,8 @@ settings.update(rules=[
     Rule("Counter-Strike 2", "game", "730", lighting="game").to_dict(),
 ], live={"effect": "screen", "on": False}, colors=["#ff2d95", "#7c4dff", "#00e5ff"])
 
-from g502hub.gui import theme  # noqa: E402
-from g502hub.gui.app import MainWindow  # noqa: E402
+from lxhub.gui import theme  # noqa: E402
+from lxhub.gui.app import MainWindow  # noqa: E402
 
 app = QApplication(sys.argv[:1])
 app.setStyle("Fusion")

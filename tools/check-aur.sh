@@ -1,15 +1,16 @@
 #!/bin/sh
-# Check that the AUR package g502-hub only ever shipped this repository's own packaging.
-# Someone else maintains it for now. Every commit of theirs must equal packaging/aur at
-# the release tag it names, byte for byte, apart from the "# Maintainer:" lines at the top.
-# Also checks the tarball the AUR serves, who maintains it, and for look-alike packages.
+# Check that the AUR package (from lxhub/brand.json) only ever shipped this repository's
+# own packaging. Every commit must equal packaging/aur at the release tag it names, byte
+# for byte, apart from the "# Maintainer:" lines at the top. Also checks the tarball the
+# AUR serves, who maintains it, and for look-alike packages.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
-aurweb=${G502HUB_AURWEB:-https://aur.archlinux.org}
-trusted="Atom-66"  # AUR accounts allowed to maintain it
+pkg=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["aur_package"])' "$root/lxhub/brand.json")
+trusted=$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["aur_trusted_maintainers"]))' "$root/lxhub/brand.json")
+aurweb=${LXHUB_AURWEB:-https://aur.archlinux.org}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-git clone -q "${G502HUB_AUR:-$aurweb/g502-hub.git}" "$work/aur"
+git clone -q "${LXHUB_AUR:-$aurweb/$pkg.git}" "$work/aur"
 aur() { git -C "$work/aur" "$@"; }
 bad=0
 fail() { echo "FAIL: $*"; bad=1; }
@@ -49,34 +50,38 @@ done
 
 # 2. The snapshot tarball some AUR helpers download instead of cloning
 mkdir "$work/snap"
-curl -fsSL "$aurweb/cgit/aur.git/snapshot/g502-hub.tar.gz" | tar -xz -C "$work/snap"
+curl -fsSL "$aurweb/cgit/aur.git/snapshot/$pkg.tar.gz" | tar -xz -C "$work/snap"
 snap_files=$(cd "$work/snap" && find . -mindepth 1 | LC_ALL=C sort | tr '\n' ' ')
-if [ "$snap_files" != "./g502-hub ./g502-hub/.SRCINFO ./g502-hub/PKGBUILD " ]; then
+if [ "$snap_files" != "./$pkg ./$pkg/.SRCINFO ./$pkg/PKGBUILD " ]; then
     fail "snapshot tarball has unexpected files: $snap_files"
 else
     for f in PKGBUILD .SRCINFO; do
-        aur show "HEAD:$f" | cmp -s - "$work/snap/g502-hub/$f" || fail "snapshot tarball's $f differs from the git repository"
+        aur show "HEAD:$f" | cmp -s - "$work/snap/$pkg/$f" || fail "snapshot tarball's $f differs from the git repository"
     done
 fi
 
 # 3. Who maintains it, and packages that could pass for it
-AURWEB=$aurweb TRUSTED=$trusted python3 - <<'EOF' || bad=1
+AURWEB=$aurweb TRUSTED=$trusted PKG=$pkg python3 - <<'EOF' || bad=1
 import json, os, sys, urllib.request
+
+pkg = os.environ["PKG"]
+pkg_compact = pkg.replace("-", "")
+pkg_spaced = pkg.replace("-", "%20")
 
 def rpc(path):
     with urllib.request.urlopen(os.environ["AURWEB"] + "/rpc/v5/" + path, timeout=30) as r:
         return json.load(r)["results"]
 
 ok = True
-info = rpc("info?arg[]=g502-hub")
+info = rpc(f"info?arg[]={pkg}")
 maintainer = info[0]["Maintainer"] if info else None
 if maintainer not in os.environ["TRUSTED"].split():
-    print(f"FAIL: g502-hub is now maintained by {maintainer!r}")
+    print(f"FAIL: {pkg} is now maintained by {maintainer!r}")
     ok = False
 others = set()
-for by, arg in (("name", "g502hub"), ("name", "g502-hub"), ("name", "g502%20hub"),
-                ("provides", "g502-hub"), ("replaces", "g502-hub"), ("conflicts", "g502-hub")):
-    others |= {r["Name"] for r in rpc(f"search/{arg}?by={by}")} - {"g502-hub"}
+for by, arg in (("name", pkg_compact), ("name", pkg), ("name", pkg_spaced),
+                ("provides", pkg), ("replaces", pkg), ("conflicts", pkg)):
+    others |= {r["Name"] for r in rpc(f"search/{arg}?by={by}")} - {pkg}
 if others:
     print(f"FAIL: other AUR packages look like this one: {', '.join(sorted(others))}")
     ok = False

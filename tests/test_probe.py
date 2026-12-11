@@ -181,7 +181,7 @@ def test_report_lists_each_device_once(tmp_path):
     assert text.count("Name: G502 X LS") == 1 and len(results) == 1
     saved = probe.save_for_issue(tmp_path / "r.md", "report", lines)
     body = Path(saved).read_text()
-    assert body.startswith("<details><summary>report</summary>\n\n```text\nG502 Hub probe report")
+    assert body.startswith("<details><summary>report</summary>\n\n```text\nLX-Hub probe report")
     assert body.endswith("```\n\n</details>\n")
 
 
@@ -242,9 +242,9 @@ def test_dpi_list_with_plain_values():
 
 
 @pytest.mark.parametrize("args,running", [
-    ([b"/usr/bin/python3", b"-m", b"g502hub.gui", b"--tray"], True),
-    ([b"/usr/bin/python3", b"/usr/bin/g502hub-gui"], True),
-    ([b"/bin/bash", b"-c", b"pgrep -af g502hub.gui"], False),
+    ([b"/usr/bin/python3", b"-m", b"lxhub.gui", b"--tray"], True),
+    ([b"/usr/bin/python3", b"/usr/bin/lxhub-gui"], True),
+    ([b"/bin/bash", b"-c", b"pgrep -af lxhub.gui"], False),
 ])
 def test_app_running(monkeypatch, tmp_path, args, running):
     (tmp_path / "123").mkdir()

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from g502hub import backup, onboard, sharing
+from lxhub import backup, onboard, sharing
 
 FIXTURE = Path(__file__).parent / "fixtures" / "onboard-c08b.json"
 
