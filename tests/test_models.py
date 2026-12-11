@@ -1,0 +1,245 @@
+"""The models besides the HERO: the Proteus Spectrum (#7: 256-byte sectors, 3 slots) and the G502 X
+LIGHTSPEED (#6, #14: format 3, receivers, battery, no lights, its own button order)."""
+
+import json
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
+from PySide6.QtWidgets import QApplication
+
+from g502hub import device, onboard, sharing
+from g502hub.device import DeviceNotFound, OnboardInfo
+
+PROTEUS = json.loads((Path(__file__).parent / "fixtures/onboard-c332-probe.json").read_text())
+SECTORS = {int(k, 16): bytes.fromhex(v) for k, v in PROTEUS["sectors"].items()}
+HERO = json.loads((Path(__file__).parent / "fixtures/onboard-c08b.json").read_text())
+
+
+CABLE, RECEIVER = "usb-0000:00:14.0-1/input1", "usb-0000:00:14.0-2/input2"
+
+
+@pytest.mark.parametrize("nodes, found", [
+    ([("/dev/hidraw4", 0xC332, CABLE)], ("/dev/hidraw4", 0xC332, 0xFF)),
+    ([("/dev/hidraw4", 0xC332, CABLE), ("/dev/hidraw1", 0xC08B, CABLE)], ("/dev/hidraw1", 0xC08B, 0xFF)),
+    # The G502 X on its cable, and through its receiver: the kernel's node for the mouse
+    ([("/dev/hidraw3", 0xC098, CABLE)], ("/dev/hidraw3", 0xC098, 0xFF)),
+    ([("/dev/hidraw2", 0xC547, RECEIVER), ("/dev/hidraw5", 0x409F, RECEIVER + ":2")], ("/dev/hidraw5", 0x409F, 2)),
+    # Behind a POWERPLAY mousepad, next to the pad's own node (#14)
+    ([("/dev/hidraw3", 0xC53A, RECEIVER), ("/dev/hidraw7", 0x409F, RECEIVER + ":1"),
+      ("/dev/hidraw8", 0x405F, RECEIVER + ":7")], ("/dev/hidraw7", 0x409F, 1)),
+])
+def test_each_model_is_found(monkeypatch, nodes, found):
+    monkeypatch.setattr(device, "hidpp_nodes", lambda vid: nodes)
+    assert device.find_mouse() == found
+
+
+@pytest.mark.parametrize("receiver", [0xC547, 0xC53A])
+def test_a_receiver_without_a_node_for_the_mouse(monkeypatch, receiver):
+    monkeypatch.setattr(device, "hidpp_nodes", lambda vid: [("/dev/hidraw2", receiver, RECEIVER)])
+    monkeypatch.setattr(device, "paired_index", lambda path, names: 3 if "G502 X LIGHTSPEED" in names else None)
+    assert device.find_mouse() == ("/dev/hidraw2", receiver, 3)
+    assert device.RECEIVERS[receiver]["G502 X LIGHTSPEED"] is device.X_LIGHTSPEED
+
+
+def test_no_supported_mouse(monkeypatch):
+    monkeypatch.setattr(device, "hidpp_nodes", lambda vid: [("/dev/hidraw2", 0xC547, RECEIVER)])
+    monkeypatch.setattr(device, "paired_index", lambda path, names: None)
+    with pytest.raises(DeviceNotFound):
+        device.find_mouse()
+
+
+def test_proteus_profiles_read_and_write_like_the_hero():
+    entries = onboard.Directory.decode(SECTORS[0x0000]).entries
+    assert [(e.sector, e.enabled) for e in entries] == [(1, True), (2, True), (3, True)]
+    profile = onboard.Profile.decode(SECTORS[0x0001])
+    assert profile.dpi[:4] == [1000, 2000, 3000, 4000] and profile.name == "Perfil 1"
+    assert profile.encode() == SECTORS[0x0001]  # unchanged, byte for byte
+    profile.dpi[0] = 800
+    data = profile.encode()
+    assert len(data) == 256 and onboard.crc_ok(data)
+    assert data[:-2] != SECTORS[0x0001][:-2] and onboard.Profile.decode(data).dpi[0] == 800
+
+
+def test_profile_files_stay_with_their_model():
+    proteus = onboard.Profile.decode(SECTORS[0x0001])
+    text = sharing.export(proteus, "046d:c332")
+    loaded, _ = sharing.load(text, "046d:c332", 256)
+    assert loaded.encode() == proteus.encode()
+    with pytest.raises(sharing.ShareError, match="another mouse"):
+        sharing.load(text)  # into a HERO
+    hero = onboard.Profile.decode(bytes.fromhex(HERO["sectors"]["0x0001"]))
+    with pytest.raises(sharing.ShareError):
+        sharing.load(sharing.export(hero), "046d:c332", 256)
+
+
+def three_slot_state():
+    directory = onboard.Directory.decode(SECTORS[0x0000])
+    profile = onboard.Profile.decode(SECTORS[0x0001])
+    return MagicMock(connected=True, firmware=[], name="G502 Proteus Spectrum", directory=directory,
+                     profiles=[profile] * 3, active_slot=1, device_id="046d:c332",
+                     info=OnboardInfo(1, 2, 1, 3, 3, 11, 16, 256, 0x0A, 0x01),
+                     profile=lambda slot: profile)
+
+
+def test_pages_only_offer_the_slots_the_mouse_has():
+    from g502hub.gui.pages.games import GamesPage
+    from g502hub.gui.pages.profiles import ProfilesPage
+    QApplication.instance() or QApplication([])
+    state = three_slot_state()
+    page = ProfilesPage(state, MagicMock(), MagicMock())
+    page.refresh()
+    assert [card.isHidden() for card in page.cards] == [False, False, False, True, True]
+    assert {o: a.isVisible() for o, a in page.cards[0].copy_actions.items()} == {2: True, 3: True, 4: False, 5: False}
+    games = GamesPage(state, MagicMock(), MagicMock(), MagicMock(seen_media=[], seen_apps=[], rules=[]))
+    games.slot_names()
+    shown = [games.slot.values[n] for n, b in enumerate(games.slot.group.buttons()) if not b.isHidden()]
+    assert shown == [None, 1, 2, 3]
+
+
+def test_a_rule_for_a_missing_slot_does_nothing():
+    from g502hub.gui.state import MouseState
+    state = MagicMock(directory=onboard.Directory.decode(SECTORS[0x0000]))
+    MouseState.activate(state, 5)
+    assert not state.flush.called
+
+
+# ------------------------------------------------------------ G502 X LIGHTSPEED (#6)
+
+X = json.loads((Path(__file__).parent / "fixtures/onboard-c098-probe.json").read_text())
+X_SECTORS = {int(k, 16): bytes.fromhex(v) for k, v in X["sectors"].items()}
+
+
+class FakeHidpp:
+    """Answers through a receiver like the G502 X: no RGB, a Unified Battery."""
+
+    def __init__(self, path, index=0xFF, asleep=False):
+        self.path, self.index, self.asleep, self.closed = path, index, asleep, False
+        self.features = {0x0000: 0, 0x1004: 4, 0x8100: 9}
+
+    def protocol_version(self, **kw):
+        if self.asleep:
+            raise TimeoutError("no reply")
+        return 4, 2
+
+    def feature_index(self, fid):
+        return self.features.get(fid)
+
+    def request(self, idx, fn, params=b"", **kw):
+        assert (idx, fn) == (4, 1)  # getStatus
+        return bytes([62, 0x08, 1, 1]).ljust(16, b"\0")
+
+    def close(self):
+        self.closed = True
+
+
+def test_x_through_its_receiver(monkeypatch):
+    monkeypatch.setattr(device, "Hidpp", FakeHidpp)
+    dev = device.G502("/dev/hidraw5", 0x409F, 2)
+    assert (dev.model, dev.device_id, dev.wireless) == ("G502 X LIGHTSPEED", "046d:c098", True)
+    assert dev.hidpp.index == 2
+    assert dev.led_zones() == [] and dev.battery() == (62, True)
+    assert device.G502("/dev/hidraw3", 0xC098).device_id == "046d:c098"  # same profiles on its cable
+    assert device.G502("/dev/hidraw2", 0xC547, 1).model == "G502 X LIGHTSPEED"  # through the receiver's node
+
+
+def test_x_asleep(monkeypatch):
+    made = []
+    monkeypatch.setattr(device, "Hidpp", lambda path, index: made.append(FakeHidpp(path, index, asleep=True)) or made[-1])
+    with pytest.raises(device.DeviceAsleep, match="G502 X LIGHTSPEED is asleep"):
+        device.G502("/dev/hidraw5", 0x409F, 1)
+    assert made[0].closed
+
+
+def test_x_memory_reads_and_writes_like_the_hero():
+    directory = onboard.Directory.decode(X_SECTORS[0x0000])
+    assert [(e.sector, e.enabled) for e in directory.entries] == [(1, True), (2, True), (3, False), (4, False), (5, False)]
+    assert directory.encode(255) == X_SECTORS[0x0000]
+    profile = onboard.Profile.decode(X_SECTORS[0x0001])
+    assert profile.encode() == X_SECTORS[0x0001]
+    # G HUB's placeholder name shows as no name; the bytes stay unless the name is edited
+    assert profile.name == "PROFILE_NAME_DEFAULT" and profile.label is None
+    # Its scroll wheel bindings sit after the 11 buttons and are kept
+    assert [(b.function, b.arg) for b in profile.buttons[11:13]] == [(0x10, 0), (0x11, 0)]
+
+
+def test_x_buttons_are_named_by_where_they_are():
+    from g502hub.gui import labels, photo
+    QApplication.instance() or QApplication([])
+    pos = device.X_LIGHTSPEED.positions
+    # From the X owner's button test in #6: slot -> button
+    named = {4: "G6 · Sniper", 5: "G5 · Forward", 6: "Wheel tilt left", 7: "Wheel tilt right",
+             8: "G9 · Behind wheel", 9: "G8 · Front left", 10: "G7 · Behind G8"}
+    assert {slot: labels.button_name(slot, pos) for slot in named} == named
+    assert labels.button_name(4) == "G5 · Forward"  # the HERO's slot 4
+    spots = {el.key: el for el in photo.elements(pos, leds=False, photo=photo.X_PHOTO)}
+    assert sorted(k for k in spots) == list(range(11)) and not any(el.kind == "led" for el in spots.values())
+    assert spots[9].badge_at.y() < spots[10].badge_at.y()  # G8 is in front of G7
+    hero = {el.key for el in photo.elements()}
+    assert {"zone0", "zone1"} <= hero
+
+
+def test_an_empty_slot_gets_the_factory_profile_before_use(monkeypatch, tmp_path):
+    from g502hub import settings
+    from g502hub.gui.state import MouseState
+    QApplication.instance() or QApplication([])
+    monkeypatch.setattr(settings, "PATH", tmp_path / "settings.json")
+    state = MouseState()
+    try:
+        used = onboard.Profile.decode(X_SECTORS[0x0001])
+        erased = onboard.Profile.decode(b"\xff" * 255)
+        state.directory = onboard.Directory.decode(X_SECTORS[0x0000])
+        state.profiles = [used, used, erased, erased, erased]
+        state.factory = [used, used]
+        state.empty = {n for n, p in enumerate(state.profiles, 1) if not onboard.crc_ok(p.raw)}
+        state.connected, state.active_slot = True, 1
+        state.info = OnboardInfo(1, 3, 1, 5, 2, 11, 16, 255, 0x0A, 0x04)
+        jobs = []
+        state.bridge.call = lambda job, done=None: jobs.append(job)
+        assert state.empty == {3, 4, 5}
+        state.activate(3)
+        assert state.empty == {4, 5} and state.directory.entries[2].enabled
+        assert onboard.crc_ok(state.profiles[2].encode()) and state.profiles[2].dpi == used.dpi
+        state.edit(lambda p: setattr(p, "name", "Mine"), slot=4)  # renaming an empty slot fills it first
+        assert state.empty == {5} and state.profiles[3].dpi == used.dpi and state.profiles[3].name == "Mine"
+    finally:
+        state.shutdown()
+
+
+def test_every_button_table_follows_the_hero_slots():
+    from g502hub import buttons, cli
+    from g502hub.gui import labels, mouse_view
+    from g502hub.gui.pages import macros as macros_page
+    n = len(buttons.HERO_BUTTONS)
+    assert n == len(device.HERO_POSITIONS) == len(labels.BUTTON_NAMES) == len(cli.BUTTONS)
+    assert sorted(mouse_view.BADGES) == sorted(macros_page.BUTTON_NAMES) == list(range(n))
+    # The translated names and the shared table agree on which G number sits in each slot
+    for b, name in zip(buttons.HERO_BUTTONS, labels.BUTTON_NAMES):
+        assert name.startswith(b.badge + " ") or b.key.startswith("tilt")
+    for model in set(device.MODELS.values()):
+        assert sorted(model.positions) == list(range(n)), model.name
+
+
+@pytest.mark.parametrize("model", device.ALL_MODELS, ids=lambda m: m.name)
+def test_every_model_has_what_the_app_needs(model):
+    """What a new Model must come with (docs/adding-a-mouse.md); each failure says what's missing."""
+    from g502hub import udev
+    from g502hub.gui import photo
+    vid, pid = model.device_id.split(":")
+    assert vid == "046d" and len(pid) == 4, "device_id is '046d:<its cable's product id>'"
+    assert model.cable or model.nodes, "give it the USB ids it shows up with (cable= and/or nodes=)"
+    assert sorted(model.positions) == list(range(11)), "positions maps each of its 11 slots to a HERO slot"
+    assert model.photo in photo.PHOTOS, "add its Photo to gui/photo.py PHOTOS"
+    spots = {el.key for el in photo.PHOTOS[model.photo].spots() if el.kind == "button"}
+    assert spots == set(range(11)), "its photo needs a spot for every HERO slot its buttons map to"
+    fixtures = list((Path(__file__).parent / "fixtures").glob(f"onboard-{pid}*.json"))
+    assert fixtures, f"add tests/fixtures/onboard-{pid}-probe.json (tools/new_mouse.py --fixture)"
+    root = Path(__file__).parent.parent
+    rule = (root / "udev/70-lx-hub.rules").read_text()
+    assert rule == udev.rule(), "regenerate the rule: python3 -m g502hub.udev > udev/70-lx-hub.rules"
+    shot = f"docs/screenshots/models/{model.slug}.webp"
+    assert (root / shot).exists(), "make its picture: QT_QPA_PLATFORM=offscreen tools/screenshots.py --models"
+    assert shot in (root / "README.md").read_text(), "add it to the README's Supported mice table"
+    site = (root / "website/index.html").read_text()
+    assert f"<h3>{model.name}</h3>" in site, "add its card to the website's mice section"
+    assert len({m.name for m in device.ALL_MODELS}) == len(device.ALL_MODELS)

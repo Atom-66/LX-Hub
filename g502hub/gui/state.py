@@ -1,0 +1,581 @@
+"""Device access off the UI thread, and the editable state of the mouse."""
+
+import time
+
+from PySide6.QtCore import QCoreApplication, QEventLoop, QFileSystemWatcher, QObject, QThread, QTimer, Signal, Slot
+
+from .. import backup, onboard, settings
+from ..device import (HERO_POSITIONS, MODE_ONBOARD, ROM, DeviceAsleep, DeviceNotFound, G502,
+                      NoPermission, find_mice)
+
+SAVE_DELAY_MS = 700
+POLL_MS = 250
+HIDDEN_POLL_MS = 1500   # gentler polling while the window is hidden in the tray
+WIRELESS_POLL_MS = 1000  # each poll is two requests over the radio
+RECONNECT_MS = 2500
+BATTERY_MS = 60_000
+
+
+class _Worker(QObject):
+    finished = Signal(object, object, object)  # callback, result, error
+
+    def __init__(self):
+        super().__init__()
+        self.dev = None
+        self.target = None  # (path, product_id, index) or None for auto
+
+    @Slot(object)
+    def set_target(self, target):
+        if target != self.target:
+            self.target = target
+            if self.dev is not None:
+                self.dev.close()
+                self.dev = None
+
+    @Slot(object, object)
+    def run(self, fn, callback):
+        result = error = None
+        try:
+            if self.dev is None:
+                if self.target is not None:
+                    self.dev = G502(*self.target)
+                else:
+                    self.dev = G502()
+            result = fn(self.dev)
+        except (OSError, DeviceNotFound) as e:
+            # Unplugged, or never there: reopen on the next call
+            if self.dev is not None:
+                self.dev.close()
+            self.dev = None
+            error = e
+        except Exception as e:  # HID++ errors, bad values
+            error = e
+        self.finished.emit(callback, result, error)
+
+
+class Bridge(QObject):
+    """Runs callables against the G502 on one worker thread, in order."""
+
+    _submit = Signal(object, object)
+    _set_target = Signal(object)
+
+    def __init__(self):
+        super().__init__()
+        self.pending = 0
+        self._thread = QThread()
+        self._worker = _Worker()
+        self._worker.moveToThread(self._thread)
+        self._submit.connect(self._worker.run)
+        self._set_target.connect(self._worker.set_target)
+        self._worker.finished.connect(self._finished)
+        self._thread.start()
+
+    def set_target(self, target):
+        self._set_target.emit(target)
+
+    def call(self, fn, done=None):
+        """fn(dev) runs on the worker; done(result, error) runs on the UI thread."""
+        self.pending += 1
+        self._submit.emit(fn, done)
+
+    @Slot(object, object, object)
+    def _finished(self, callback, result, error):
+        self.pending -= 1
+        if callback:
+            callback(result, error)
+
+    def wait_idle(self, timeout=5.0):
+        deadline = time.monotonic() + timeout
+        while self.pending and time.monotonic() < deadline:
+            QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
+
+    def stop(self):
+        self._thread.quit()
+        self._thread.wait(2000)
+
+
+class MouseState(QObject):
+    """What the UI edits: the onboard profiles (5 on most G502s), plus live device state."""
+
+    connectedChanged = Signal(bool)
+    loaded = Signal()
+    profileEdited = Signal(int)  # slot
+    activeChanged = Signal()
+    batteryChanged = Signal()
+    devicesChanged = Signal()
+    status = Signal(str, str)  # kind (busy, ok, error, info), text
+
+    def __init__(self):
+        super().__init__()
+        self.bridge = Bridge()
+        self.connected = False
+        self.no_permission = False
+        self.devices = []  # list[DetectedMouse]
+        self.current_path = None
+        self.name = ""
+        self.model, self.device_id = "G502 HERO", "046d:c08b"  # until a mouse is read
+        self.positions = HERO_POSITIONS  # where each button slot is (device.Model.positions)
+        self.photo = "hero"  # which picture of the mouse (gui/photo.py PHOTOS)
+        self.wireless = False
+        self.battery = None  # (percent, charging) on a mouse with a battery
+        self.capabilities = {}
+        self.last_errors = []
+        self.firmware = []
+        self.info = None
+        self.zones = []
+        self.dpi_range = (100, 25600, 50)
+        self.intervals = [1, 2, 4, 8]
+        self.directory = None
+        self.profiles = []  # slot n is profiles[n - 1]
+        self.empty = set()  # slots whose sector holds no valid profile (erased, or a bad CRC)
+        self.factory = []
+        self.pages = {}  # sector -> bytes, for sectors that aren't profiles (onboard macros)
+        self.active_slot = None
+        self.dpi_index = None
+        self._dirty = {}  # slot -> needs a firmware reload to apply
+        self._dpi_target = None  # DPI index to land on after the next reload
+        self._backed_up = False
+        self._loading = False
+        self._led_pending = {}
+        self._window_visible = True
+
+        self._save_timer = QTimer(self, singleShot=True, interval=SAVE_DELAY_MS)
+        self._save_timer.timeout.connect(self.flush)
+        self.poll_ms = POLL_MS
+        self._poll_timer = QTimer(self, interval=POLL_MS)
+        self._poll_timer.timeout.connect(self._poll)
+        self._led_timer = QTimer(self, singleShot=True, interval=40)
+        self._led_timer.timeout.connect(self._send_led_preview)
+        self._battery_timer = QTimer(self, interval=BATTERY_MS)
+        self._battery_timer.timeout.connect(self._read_battery)
+        # Event-driven USB/hidraw hotplug detection
+        self._hotplug_timer = QTimer(self, singleShot=True, interval=350)
+        self._hotplug_timer.timeout.connect(self._on_hotplug)
+        self._dev_watcher = QFileSystemWatcher(self)
+        self._dev_watcher.directoryChanged.connect(lambda _: self._hotplug_timer.start())
+
+    # ------------------------------------------------------------ loading
+
+    def start(self):
+        self._dev_watcher.addPath("/dev")
+        self.refresh_devices()
+        self.load()
+        self._poll_timer.start()
+
+    def _record_error(self, text):
+        ts = time.strftime("%H:%M:%S")
+        self.last_errors.append(f"[{ts}] {text}")
+        if len(self.last_errors) > 20:
+            self.last_errors = self.last_errors[-20:]
+
+    def refresh_devices(self):
+        try:
+            mice = find_mice()
+        except OSError:
+            mice = []
+        if mice != self.devices:
+            self.devices = mice
+            self.devicesChanged.emit()
+        return mice
+
+    def select_device(self, path, product_id, index):
+        self.flush()
+        self._backed_up = False
+        self.bridge.set_target((path, product_id, index))
+        self.load()
+
+    def _on_hotplug(self):
+        mice = self.refresh_devices()
+        if not self.connected and mice:
+            self.load()
+        elif self.connected and self.current_path and all(m.path != self.current_path for m in mice):
+            self.bridge.set_target(None)
+            self._set_connected(False)
+            self.status.emit("info", self.tr("Mouse disconnected"))
+            if mice:
+                self.load()
+
+    def set_window_visible(self, visible):
+        self._window_visible = bool(visible)
+        if self.connected:
+            self._poll_timer.setInterval(self._effective_poll_ms())
+
+    def _effective_poll_ms(self):
+        base = max(self.poll_ms, WIRELESS_POLL_MS) if self.wireless else self.poll_ms
+        if not self._window_visible and self.poll_ms >= POLL_MS:
+            return max(base, HIDDEN_POLL_MS)
+        return base
+
+    def load(self):
+        if self._loading:
+            return
+        self._loading = True
+
+        def job(dev):
+            if dev.get_mode() != MODE_ONBOARD:
+                dev.set_mode(MODE_ONBOARD)
+            # A mouse G HUB never set up runs its factory profiles, which can't be written (#12)
+            copied = dev.user_directory() is None
+            if copied:
+                backup.save(backup.dump(dev))
+                dev.init_user_profiles()
+            directory = dev.read_directory()
+            rom = onboard.Directory.decode(dev.read_sector(ROM))
+            return {
+                "path": dev.path, "name": dev.name(), "model": dev.model, "device_id": dev.device_id,
+                "positions": dev.info.positions, "photo": dev.info.photo, "wireless": dev.wireless,
+                "battery": dev.battery(), "capabilities": dev.capabilities(),
+                "firmware": dev.firmware(), "info": dev.onboard_info(),
+                "zones": dev.led_zones(), "dpi_range": dev.dpi_range(),
+                "intervals": dev.report_intervals(), "directory": directory,
+                "profiles": [dev.read_profile(e.sector) for e in directory.entries],
+                "factory": [dev.read_profile(e.sector) for e in rom.entries],
+                # Sectors that aren't profiles hold onboard macros (or nothing)
+                "pages": {n: dev.read_sector(n) for n in range(1, dev.onboard_info().sector_count)
+                          if n not in {e.sector for e in directory.entries}},
+                "active": dev.get_current_profile(), "dpi_index": dev.get_current_dpi_index(),
+                "copied": copied,
+            }
+
+        if not self.connected:
+            self.status.emit("busy", self.tr("Looking for the mouse…"))
+        self.bridge.call(job, self._loaded)
+
+    def _loaded(self, data, error):
+        self._loading = False
+        self.refresh_devices()
+        self.no_permission = isinstance(error, NoPermission)
+        if self.no_permission:
+            self._record_error(str(error))
+            self._set_connected(False)
+            self.status.emit("error", self.tr("The mouse is plugged in, but this user isn't allowed to open it yet."))
+            return
+        if error:
+            self._set_connected(False)
+            if not isinstance(error, (OSError, DeviceNotFound)):
+                self._record_error(str(error))
+                self.status.emit("error", self.tr("Could not read the mouse: {error}").format(error=error))
+            elif isinstance(error, DeviceAsleep):
+                self.status.emit("info", self._asleep_text(error.model))
+            else:
+                self.status.emit("info", self.tr("No supported Logitech G502 mouse found (is it plugged in?)")
+                                 if isinstance(error, DeviceNotFound) else self.tr("Mouse disconnected"))
+            return
+        self.current_path = data["path"]
+        for key in ("name", "model", "device_id", "firmware", "info", "zones", "dpi_range", "intervals",
+                    "directory", "profiles", "factory", "dpi_index", "pages", "positions", "photo",
+                    "wireless", "battery", "capabilities"):
+            setattr(self, key, data[key])
+        self.active_slot = self.slot_of(data["active"])
+        self.empty = {n for n, p in enumerate(self.profiles, 1) if not onboard.crc_ok(p.raw)}
+        self.set_poll_ms(POLL_MS)
+        self._dirty.clear()
+        self._backed_up |= data["copied"]  # the copy was backed up first
+        self._set_connected(True)
+        self.batteryChanged.emit()
+        self.loaded.emit()
+        self.status.emit("ok", self.tr("Copied the factory profiles to the mouse's memory, so they can be edited")
+                         if data["copied"] else self.tr("Ready"))
+
+    def _asleep_text(self, model):
+        return self.tr("The {model} is asleep or out of range. Move it to wake it up.").format(model=model)
+
+    def _set_connected(self, connected):
+        if connected != self.connected:
+            self.connected = connected
+            self._poll_timer.setInterval(self._effective_poll_ms() if connected else RECONNECT_MS)
+            if connected and self.battery is not None:
+                self._battery_timer.start()
+            else:
+                self._battery_timer.stop()
+            self.connectedChanged.emit(connected)
+
+    def _read_battery(self):
+        if self.connected and not self.bridge.pending:
+            self.bridge.call(lambda dev: dev.battery(), self._battery_read)
+
+    def _battery_read(self, battery, error):
+        if not error and battery != self.battery:
+            self.battery = battery
+            self.batteryChanged.emit()
+
+    def set_poll_ms(self, ms):
+        """How often to read the active profile and DPI level (faster for DPI-linked effects)."""
+        self.poll_ms = ms
+        if self.connected:
+            self._poll_timer.setInterval(self._effective_poll_ms())
+
+    def slot_of(self, sector):
+        for n, entry in enumerate(self.directory.entries, 1):
+            if entry.sector == sector:
+                return n
+        return None
+
+    def sector_of(self, slot):
+        return self.directory.entries[slot - 1].sector
+
+    def _poll(self):
+        if not self.connected:
+            self.load()
+            return
+        if self.bridge.pending:
+            return
+        self.bridge.call(lambda dev: (dev.get_current_profile(), dev.get_current_dpi_index()),
+                         self._polled)
+
+    def _polled(self, result, error):
+        if error:
+            self._set_connected(False)
+            self.status.emit("info", self._asleep_text(self.model) if self.wireless
+                             else self.tr("Mouse disconnected"))
+            return
+        slot, dpi_index = self.slot_of(result[0]), result[1]
+        if (slot, dpi_index) != (self.active_slot, self.dpi_index):
+            self.active_slot, self.dpi_index = slot, dpi_index
+            self.activeChanged.emit()
+
+    # ------------------------------------------------------------ editing
+
+    def profile(self, slot=None):
+        slot = slot or self.active_slot
+        return self.profiles[slot - 1] if slot else None
+
+    def edit(self, mutate, slot=None, reload=True, dpi_index=None):
+        """Change a profile in memory and save it to the mouse shortly after.
+
+        `dpi_index`: the DPI level the active profile should be on once reloaded,
+        for edits that move levels around.
+        """
+        slot = slot or self.active_slot
+        self.fill_empty(slot)  # an edit to an empty slot starts from its factory profile
+        mutate(self.profiles[slot - 1])
+        if dpi_index is not None and slot == self.active_slot:
+            self.dpi_index = self._dpi_target = dpi_index
+        self._dirty[slot] = self._dirty.get(slot, False) or reload
+        self.profileEdited.emit(slot)
+        self.status.emit("busy", self.tr("Unsaved changes…"))
+        self._save_timer.start()
+
+    def flush(self):
+        self._save_timer.stop()
+        if not self._dirty or not self.connected:
+            return
+        jobs = []
+        for slot, reload in sorted(self._dirty.items()):
+            data = self.profiles[slot - 1].encode()
+            self.profiles[slot - 1].raw = data
+            jobs.append((self.sector_of(slot), data, reload))
+        self._dirty.clear()
+        need_backup = not self._backed_up
+        dpi_target, self._dpi_target = self._dpi_target, None
+
+        def job(dev):
+            if need_backup:
+                backup.save(backup.dump(dev))
+            for sector, data, _ in jobs:
+                dev.write_sector(sector, data)
+            current = dev.get_current_profile()
+            if any(sector == current and reload for sector, _, reload in jobs):
+                dev.reload_current_profile(dpi_target)
+            return len(jobs)
+
+        def done(count, error):
+            if error:
+                self.status.emit("error", self.tr("Saving failed: {error}").format(error=error))
+                return
+            self._backed_up = True
+            self.status.emit("ok", self.tr("Saved to mouse"))
+
+        self.status.emit("busy", self.tr("Saving to mouse…"))
+        self.bridge.call(job, done)
+
+    def fill_empty(self, slot):
+        """Put the factory profile into an empty slot before it's used, so the mouse never runs garbage."""
+        if slot in self.empty and self.factory:
+            self.reset_slot(slot)
+
+    def activate(self, slot):
+        if not 1 <= slot <= len(self.directory.entries):
+            return  # a rule made for a mouse with more slots
+        self.fill_empty(slot)
+        self.flush()
+        if not self.directory.entries[slot - 1].enabled:
+            self.set_slot_enabled(slot, True)  # the mouse won't switch to a disabled slot
+        sector = self.sector_of(slot)
+
+        def done(_, error):
+            if error:
+                self.status.emit("error", self.tr("Could not switch profile: {error}").format(error=error))
+                return
+            self.active_slot, self.dpi_index = slot, self.profile(slot).default_dpi_index
+            self.activeChanged.emit()
+
+        self.bridge.call(lambda dev: dev.set_current_profile(sector), done)
+
+    def set_slot_enabled(self, slot, enabled):
+        if enabled:
+            self.fill_empty(slot)
+        entries = self.directory.entries
+        if not enabled and not any(e.enabled for e in entries[:slot - 1] + entries[slot:]):
+            self.status.emit("error", self.tr("At least one profile has to stay included"))
+            self.profileEdited.emit(slot)  # puts the checkbox back
+            return
+        entries[slot - 1].enabled = enabled
+        data = self.directory.encode(self.info.sector_size)
+        self.directory.raw = data
+        sectors = {e.sector for e in entries if e.enabled}
+
+        def job(dev):
+            current = dev.get_current_profile()
+            dev.write_sector(0, data)
+            # Directory writes can shift it. Disabling the active slot moves the mouse on to
+            # the next enabled one, and the next poll shows that.
+            if current in sectors:
+                dev.set_current_profile(current)
+
+        self.bridge.call(job, lambda _, e: self.status.emit(
+            "error" if e else "ok", f"Saving failed: {e}" if e else "Saved to mouse"))
+
+    def reset_slot(self, slot):
+        """Replace a slot with its factory profile."""
+        factory = self.factory[(slot - 1) % len(self.factory)]
+        self.profiles[slot - 1] = onboard.Profile.decode(onboard.seal(factory.raw))
+        self.empty.discard(slot)
+        self.edit(lambda p: None, slot)
+
+    # ------------------------------------------------------------ onboard macros
+
+    def macro_references(self, sector):
+        """(slot, layer, button) of every binding that plays the macro stored in `sector`."""
+        out = []
+        for slot, profile in enumerate(self.profiles, 1):
+            for layer, bindings in enumerate((profile.buttons, profile.gshift)):
+                out += [(slot, layer, i) for i, b in enumerate(bindings)
+                        if isinstance(b, onboard.Macro) and b.page == sector]
+        return out
+
+    def macro_sector(self, macro_id):
+        """Where a macro stored in the mouse lives, reusing its sector or taking a blank one."""
+        owned = settings.load().get("macro_pages", {})
+        if macro_id in owned and int(owned[macro_id]) in self.pages:
+            return int(owned[macro_id])
+        mine = {int(v) for v in owned.values()}
+        for n, data in sorted(self.pages.items()):
+            if n not in mine and data == b"\xff" * len(data) and not self.macro_references(n):
+                return n
+        raise IOError("the mouse's memory has no room for another macro; delete one first")
+
+    def store_macro(self, macro_id, data, done=None):
+        """Write macro bytes (format 1, ending with END) into the mouse; done(sector, error)."""
+        try:
+            sector = self.macro_sector(macro_id)
+        except IOError as e:
+            if done:
+                done(None, e)
+            return
+        size = self.info.sector_size
+        if len(data) > size - 2:
+            if done:
+                done(None, ValueError("macro too long for one sector"))
+            return
+        page = onboard.seal(data + b"\xff" * (size - 2 - len(data)) + b"\0\0")
+        need_backup = not self._backed_up
+
+        def job(dev):
+            if need_backup:
+                backup.save(backup.dump(dev))
+            dev.write_sector(sector, page)
+            return sector
+
+        def finished(result, error):
+            if not error:
+                self._backed_up = True
+                self.pages[sector] = page
+                owned = settings.load().get("macro_pages", {})
+                owned[macro_id] = sector
+                settings.update(macro_pages=owned)
+            if done:
+                done(result, error)
+        self.bridge.call(job, finished)
+
+    def free_macro_pages(self, keep=()):
+        """Erase sectors holding our macros that no binding plays any more (except ids in `keep`)."""
+        owned = settings.load().get("macro_pages", {})
+        unused = {mid: int(n) for mid, n in owned.items()
+                  if mid not in keep and not self.macro_references(int(n))}
+        if not unused:
+            return
+        size = self.info.sector_size
+
+        def job(dev):
+            for sector in unused.values():
+                dev.write_sector(sector, b"\xff" * size, allow_bad_crc=True)
+
+        def finished(_, error):
+            if error:
+                self.status.emit("error", self.tr("Couldn't free macro memory: {error}").format(error=error))
+                return
+            left = settings.load().get("macro_pages", {})
+            for mid, sector in unused.items():
+                left.pop(mid, None)
+                self.pages[sector] = b"\xff" * size
+            settings.update(macro_pages=left)
+        self.bridge.call(job, finished)
+
+    def replace_slot(self, slot, profile):
+        """Put an imported profile into a slot."""
+        self.profiles[slot - 1] = onboard.Profile.decode(profile.encode())
+        self.empty.discard(slot)
+        self.edit(lambda p: None, slot)
+
+    def copy_slot(self, source, target):
+        copy = onboard.Profile.decode(self.profiles[source - 1].encode())
+        self.profiles[target - 1] = copy
+        self.empty.discard(target)
+        self.edit(lambda p: None, target)
+
+    # ------------------------------------------------------------ live previews
+
+    def preview_led(self, zone, effect):
+        """Show lighting on the mouse right away, throttled, without saving."""
+        self._led_pending[zone] = effect
+        if not self._led_timer.isActive():
+            self._led_timer.start()
+
+    def _send_led_preview(self):
+        pending, self._led_pending = self._led_pending, {}
+
+        def job(dev):
+            for zone, effect in pending.items():
+                dev.set_led(zone, effect, persistence=0)
+
+        if self.connected:
+            self.bridge.call(job)
+
+    def preview_dpi(self, dpi):
+        if self.connected:
+            self.bridge.call(lambda dev: dev.set_dpi(dpi))
+
+    # ------------------------------------------------------------ backups
+
+    def backup_now(self, done):
+        self.bridge.call(lambda dev: str(backup.save(backup.dump(dev))), done)
+
+    def restore(self, path, done):
+        def job(dev):
+            backup.save(backup.dump(dev))
+            return backup.restore(dev, backup.load(path), log=lambda _: None)
+
+        def finished(result, error):
+            done(result, error)
+            if not error:
+                self.load()
+
+        self.flush()
+        self.bridge.call(job, finished)
+
+    def shutdown(self):
+        self._poll_timer.stop()
+        self.flush()
+        self.bridge.wait_idle()
+        self.bridge.stop()

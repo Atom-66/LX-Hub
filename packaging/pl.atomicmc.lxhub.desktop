@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LX-Hub
+GenericName=Mouse Settings
+Comment=DPI, lighting, buttons, macros and profiles for Logitech G502 mice on Linux
+Exec=lxhub-gui
+Icon=pl.atomicmc.lxhub
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=logitech;g502;g502x;mouse;dpi;rgb;ghub;lightsync;lxhub;
+StartupWMClass=pl.atomicmc.lxhub

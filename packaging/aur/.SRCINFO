@@ -1,0 +1,32 @@
+pkgbase = lx-hub
+	pkgdesc = Unofficial Logitech G HUB alternative for Linux: DPI, lighting, buttons, macros, profiles and game rules
+	pkgver = 0.8.0
+	pkgrel = 1
+	url = https://github.com/Atom-66/LX-Hub
+	arch = any
+	license = GPL-3.0-or-later
+	checkdepends = python-pytest
+	makedepends = git
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	makedepends = clang
+	makedepends = llvm
+	makedepends = lld
+	depends = python
+	depends = pyside6
+	depends = python-numpy
+	depends = python-gobject
+	depends = python-dbus-fast
+	depends = python-evdev
+	depends = libxkbcommon
+	depends = gstreamer
+	depends = gst-plugins-base
+	depends = gst-plugin-pipewire
+	depends = libpulse
+	optdepends = steam: game detection, cover art colors and the LIGHTSYNC bridge for Proton games
+	source = lx-hub::git+https://github.com/Atom-66/LX-Hub.git#tag=v0.8.0
+	sha256sums = SKIP
+
+pkgname = lx-hub

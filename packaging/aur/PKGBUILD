@@ -1,0 +1,40 @@
+# Maintainer: ATOM (Atom-66) <wkra@pixelcreatures.com>
+pkgname=lx-hub
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Unofficial Logitech G HUB alternative for Linux: DPI, lighting, buttons, macros, profiles and game rules"
+arch=('any')
+url="https://github.com/Atom-66/LX-Hub"
+license=('GPL-3.0-or-later')
+depends=('python' 'pyside6' 'python-numpy' 'python-gobject' 'python-dbus-fast' 'python-evdev'
+         'libxkbcommon' 'gstreamer' 'gst-plugins-base' 'gst-plugin-pipewire' 'libpulse')
+makedepends=('git' 'python-build' 'python-installer' 'python-setuptools' 'python-wheel'
+             'clang' 'llvm' 'lld')
+checkdepends=('python-pytest')
+optdepends=('steam: game detection, cover art colors and the LIGHTSYNC bridge for Proton games')
+provides=('g502-hub')
+conflicts=('g502-hub')
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+    cd "$pkgname"
+    sh bridge/logitechled/build.sh   # LogitechLed.dll for Proton games (Windows DLLs, built with clang)
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd "$pkgname"
+    # The parts that need no mouse, desktop session or D-Bus
+    python -m pytest -q tests/test_onboard.py tests/test_lightfx.py tests/test_rules.py tests/test_sharing.py
+}
+
+package() {
+    cd "$pkgname"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 udev/70-lx-hub.rules "$pkgdir/usr/lib/udev/rules.d/70-lx-hub.rules"
+    install -Dm644 packaging/pl.atomicmc.lxhub.desktop "$pkgdir/usr/share/applications/pl.atomicmc.lxhub.desktop"
+    install -Dm644 packaging/pl.atomicmc.lxhub.metainfo.xml "$pkgdir/usr/share/metainfo/pl.atomicmc.lxhub.metainfo.xml"
+    install -Dm644 g502hub/gui/assets/lx-hub.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/pl.atomicmc.lxhub.svg"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

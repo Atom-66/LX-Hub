@@ -1,0 +1,46 @@
+name: Another mouse
+description: Help add support for a Logitech mouse LX-Hub doesn't know yet
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! The steps, including what happens after this issue, are in [Get your mouse supported](https://github.com/Atom-66/LX-Hub/blob/main/docs/get-your-mouse-supported.md).
+  - type: input
+    id: mouse
+    attributes:
+      label: Which mouse?
+      placeholder: G502 LIGHTSPEED, wireless
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Probe report
+      description: |
+        Quit LX-Hub if it's running (tray icon > Quit). Plug in the mouse, then run this in a terminal. It only reads from the mouse:
+
+        ```
+        git clone https://github.com/Atom-66/LX-Hub && cd LX-Hub
+        sudo python3 tools/hidpp_probe.py --report
+        ```
+
+        It saves `g502-hub-report.md` in that folder. Paste what's in it here.
+
+        **Wireless mouse?** Run it twice and paste both: once with the mouse on its cable, once through its receiver (move the mouse first so it's awake).
+    validations:
+      required: true
+  - type: textarea
+    id: buttons
+    attributes:
+      label: Button test
+      description: |
+        Still with LX-Hub closed, run this in the same folder and press each button it asks for (Enter skips one the mouse doesn't have):
+
+        ```
+        sudo python3 tools/hidpp_probe.py --buttons
+        ```
+
+        It saves `g502-hub-buttons.md`. Paste it here. If it found a button it didn't ask for ("another button"), say which one you pressed.
+    validations:
+      required: false

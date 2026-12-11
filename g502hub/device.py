@@ -1,0 +1,618 @@
+"""The G502's HID++ features: onboard profiles, DPI, report rate, LEDs, button spy, battery.
+
+Function numbers and payloads come from docs/protocol.md.
+"""
+
+import fcntl
+import functools
+import os
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass
+
+from . import onboard
+from .hidpp import (CORDED, ERR_BUSY, ERR_HARDWARE, Hidpp, HidppError,
+                    all_vendor_hidraw_nodes, hidpp_nodes, phys_index)
+
+VID = 0x046D
+HERO_POSITIONS = tuple(range(11))
+X_POSITIONS = (0, 1, 2, 3, 5, 4, 10, 9, 8, 7, 6)
+
+
+@dataclass(frozen=True)
+class Model:
+    """A supported mouse: everything about it the app needs, in one place.
+
+    `name` is how the app shows it and what it answers to DeviceName (0x0005), which is how it's
+    found behind a receiver. `device_id` is what profile files record: one per model, however
+    it's connected (its cable's id). `positions[slot]` is where button slot `slot` sits on the
+    mouse, as the G502 HERO's slot number for that spot (its names and its place on the photo).
+    `photo` picks its picture in gui/photo.py PHOTOS.
+
+    USB product ids: `cable` for the mouse plugged in, `nodes` for the node the kernel gives it
+    behind a receiver, `receivers` for the receivers it pairs with. The permission rule is made
+    from these (g502hub/udev.py). Adding a mouse: docs/adding-a-mouse.md.
+    """
+    name: str
+    device_id: str
+    positions: tuple = HERO_POSITIONS
+    photo: str = "hero"
+    cable: tuple = ()
+    nodes: tuple = ()
+    receivers: tuple = ()
+
+    @property
+    def slug(self):
+        """For file names, e.g. "g502-x-lightspeed" (its README screenshot)."""
+        return self.name.lower().replace(" ", "-")
+
+
+HERO = Model("G502 HERO", "046d:c08b", cable=(0xC08B,))
+# Keeps its profiles like the HERO (format 2), in 3 slots of 256-byte sectors (#7)
+PROTEUS_SPECTRUM = Model("G502 Proteus Spectrum", "046d:c332", cable=(0xC332,))
+# Wireless G502 LIGHTSPEED: same button layout as HERO, RGB (0x8070), Unified Battery (0x1004).
+LIGHTSPEED = Model("G502 LIGHTSPEED", "046d:c08d", cable=(0xC08D,), nodes=(0x407F,),
+                   receivers=(0xC539, 0xC53A))
+# Wired G502 X: profile format 4, 16 sectors of 255 B, 5 profiles (+2 ROM), no RGB, no battery.
+# Verified on real hardware (046d:c099, HID++ 4.2, firmware U1 60.00.B0009).
+X_WIRED = Model("G502 X", "046d:c099", positions=X_POSITIONS, photo="x", cable=(0xC099,))
+# Profile format 3, no RGB, a battery. Same buttons in the same places, numbered differently:
+# forward and sniper swap, the wheel tilts come before G9 and the two left buttons last (#6).
+# Pairs with its own LIGHTSPEED receiver and the one built into the POWERPLAY mousepad (#14).
+X_LIGHTSPEED = Model("G502 X LIGHTSPEED", "046d:c098", positions=X_POSITIONS, photo="x",
+                     cable=(0xC098,), nodes=(0x409F,), receivers=(0xC547, 0xC53A))
+# G502 X PLUS: wireless + battery + 8-zone RGB (0x8071, distinct from 0x8070 ColorLedEffects).
+X_PLUS = Model("G502 X PLUS", "046d:c095", positions=X_POSITIONS, photo="x",
+               cable=(0xC095,), nodes=(0x4099,), receivers=(0xC547, 0xC53A))
+
+ALL_MODELS = (HERO, PROTEUS_SPECTRUM, LIGHTSPEED, X_WIRED, X_LIGHTSPEED, X_PLUS)
+# By the product id of the hidraw node: the mouse on its cable, or the node the kernel gives
+# it behind its receiver. Cables come first: find_mouse() tries them in this order.
+MODELS = {pid: m for m in ALL_MODELS for pid in m.cable} | {pid: m for m in ALL_MODELS for pid in m.nodes}
+# Receivers, for kernels that give the mouse no node of its own: the mice paired to each, by name
+RECEIVERS = {}
+for _m in ALL_MODELS:
+    for _r in _m.receivers:
+        RECEIVERS.setdefault(_r, {})[_m.name] = _m
+
+ROOT, FEATURE_SET, FW_VERSION, DEVICE_NAME = 0x0000, 0x0001, 0x0003, 0x0005
+ADJUSTABLE_DPI, REPORT_RATE = 0x2201, 0x8060
+COLOR_LED_EFFECTS, RGB_EFFECTS, ONBOARD_PROFILES, BUTTON_SPY = 0x8070, 0x8071, 0x8100, 0x8110
+UNIFIED_BATTERY = 0x1004
+
+MODE_ONBOARD, MODE_HOST = 1, 2
+ROM = 0x0100  # memory type 1 = read-only factory profiles
+
+
+class DeviceNotFound(Exception):
+    pass
+
+
+class DeviceAsleep(DeviceNotFound):
+    """A wireless mouse's receiver is there, but the mouse doesn't answer."""
+
+    def __init__(self, model):
+        super().__init__(f"The {model} is asleep or out of range. Move it to wake it up.")
+        self.model = model
+
+
+class NoPermission(DeviceNotFound):
+    """The mouse is there but this user may not open it (the udev rule is missing)."""
+
+
+def _exclusive(method):
+    """Run a multi-request device method under G502.exclusive()."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self.exclusive():
+            return method(self, *args, **kwargs)
+    return wrapper
+
+
+def parse_dpi_list(payload):
+    """(min, max, step) from a 0x2201 DPI list: BE16 values where 0xE000|step
+    marks a range between its neighbours, terminated by 0."""
+    values = [int.from_bytes(payload[i:i + 2], "big") for i in range(0, len(payload) - 1, 2)]
+    values = values[:values.index(0)] if 0 in values else values
+    steps = [v & 0x1FFF for v in values if v >> 13 == 0b111]
+    plain = [v for v in values if v >> 13 != 0b111]
+    return min(plain), max(plain), (steps[0] if steps else 1)
+
+
+@dataclass
+class OnboardInfo:
+    memory_model: int
+    profile_format: int
+    macro_format: int
+    profile_count: int
+    rom_profile_count: int
+    button_count: int
+    sector_count: int
+    sector_size: int
+    mechanical_layout: int
+    various_info: int
+
+    @property
+    def has_gshift(self):
+        return self.mechanical_layout & 0x03 == 2
+
+    @property
+    def has_dpi_shift(self):
+        return (self.mechanical_layout & 0x0C) >> 2 == 2
+
+
+@dataclass
+class LedZone:
+    index: int
+    location: int
+    effects: dict  # effect id -> effect index in this zone
+
+    @property
+    def name(self):
+        return {1: "primary", 2: "logo"}.get(self.location, f"location-{self.location}")
+
+
+@dataclass(frozen=True)
+class DetectedMouse:
+    """One supported Logitech mouse currently visible on /dev/hidraw*."""
+    path: str
+    product_id: int
+    index: int
+    model: Model
+
+    @property
+    def wireless(self):
+        return self.index != CORDED
+
+    @property
+    def label(self):
+        conn = "Wireless" if self.wireless else "USB"
+        return f"{self.model.name} ({conn} · {self.path})"
+
+
+def find_mice():
+    """Return every supported mouse currently connected (cabled devices first)."""
+    nodes = hidpp_nodes(VID)
+    found = []
+    seen = set()
+    for product_id, model in MODELS.items():
+        for path, product, phys in nodes:
+            if product == product_id:
+                idx = phys_index(phys)
+                key = (path, idx)
+                if key not in seen:
+                    seen.add(key)
+                    found.append(DetectedMouse(path, product_id, idx, model))
+    for path, product, phys in nodes:
+        if product in RECEIVERS and phys_index(phys) == CORDED:
+            match = paired_device(path, RECEIVERS[product])
+            if match:
+                idx, model = match
+                key = (path, idx)
+                if key not in seen:
+                    seen.add(key)
+                    found.append(DetectedMouse(path, product, idx, model))
+    return found
+
+
+def find_mouse():
+    """(hidraw path, product id, device index) of the first supported mouse plugged in."""
+    mice = find_mice()
+    if mice:
+        m = mice[0]
+        return m.path, m.product_id, m.index
+    # Distinguish missing permissions on a known receiver/mouse from truly no device
+    for node in all_vendor_hidraw_nodes(VID):
+        if node["is_hidpp"] and (node["product_id"] in MODELS or node["product_id"] in RECEIVERS):
+            if not (node["readable"] and node["writable"]):
+                raise NoPermission(f"no permission on {node['path']}: install udev/70-lx-hub.rules")
+    raise DeviceNotFound("No supported Logitech G502 mouse found (is it plugged in?)")
+
+
+def paired_device(path, names):
+    """(device index, Model) of the first mouse behind this receiver whose name is in `names`."""
+    try:
+        hidpp = Hidpp(path)
+    except OSError:
+        return None
+    try:
+        for index in range(1, 7):
+            hidpp.index, hidpp._features = index, {0x0000: 0}
+            try:
+                if hidpp.protocol_version(timeout=0.3, retries=0)[0] < 2:
+                    continue
+                name = _read_name(lambda fn, params=b"": hidpp.request(hidpp.feature_index(DEVICE_NAME), fn, params))
+                if name in names:
+                    return index, names[name]
+            except (HidppError, TimeoutError, TypeError):
+                continue
+    finally:
+        hidpp.close()
+    return None
+
+
+def paired_index(path, names):
+    """The device index of the first mouse behind this receiver whose name is in `names`."""
+    match = paired_device(path, names)
+    return match[0] if match else None
+
+
+def _read_name(call):
+    length = call(0)[0]
+    name = b""
+    while len(name) < length:
+        name += call(1, [len(name)])
+    return name[:length].decode(errors="replace")
+
+
+class G502:
+    def __init__(self, path=None, product_id=0xC08B, index=CORDED):
+        if path is None:
+            path, product_id, index = find_mouse()
+        self.product_id, self.index = product_id, index
+        try:
+            self.hidpp = Hidpp(path, index)
+        except PermissionError:
+            raise NoPermission(f"no permission on {path}: install udev/70-lx-hub.rules") from None
+        self.path = path
+        self._onboard_info = None
+        self._zones = None
+        self._resolved_model = None
+        self._lock_fd = None
+        self._lock_depth = 0
+        if self.wireless:
+            try:
+                self.hidpp.protocol_version(timeout=0.5, retries=0)
+            except (HidppError, TimeoutError):
+                self.hidpp.close()
+                raise DeviceAsleep(self.model) from None
+
+    @property
+    def info(self):
+        """The Model: through a receiver, the mouse paired to it."""
+        if self.product_id in MODELS:
+            return MODELS[self.product_id]
+        if self._resolved_model is not None:
+            return self._resolved_model
+        candidates = RECEIVERS.get(self.product_id, {})
+        if len(candidates) > 1:
+            try:
+                dev_name = self.name()
+                if dev_name in candidates:
+                    self._resolved_model = candidates[dev_name]
+                    return self._resolved_model
+            except (HidppError, TimeoutError, OSError):
+                pass
+        return next(iter(candidates.values()), HERO)
+
+    def capabilities(self):
+        """Actual hardware capabilities probed from HID++ features (no faked features)."""
+        info = self.onboard_info()
+        zones = self.led_zones()
+        has_rgb_8071 = not zones and self.hidpp.feature_index(RGB_EFFECTS) is not None
+        try:
+            proto = self.hidpp.protocol_version()
+        except (HidppError, TimeoutError, OSError):
+            proto = (2, 0)
+        return {
+            "protocol": f"{proto[0]}.{proto[1]}",
+            "profile_format": info.profile_format,
+            "profile_count": info.profile_count,
+            "button_count": info.button_count,
+            "sector_size": info.sector_size,
+            "has_gshift": info.has_gshift,
+            "has_dpi_shift": info.has_dpi_shift,
+            "has_rgb": bool(zones),
+            "rgb_zones": len(zones),
+            "rgb_unsupported_8071": has_rgb_8071,
+            "has_battery": self.hidpp.feature_index(UNIFIED_BATTERY) is not None,
+            "wireless": self.wireless,
+        }
+
+    @property
+    def model(self):
+        return self.info.name
+
+    @property
+    def device_id(self):
+        """vendor:product, as profile files record it."""
+        return self.info.device_id
+
+    @property
+    def wireless(self):
+        return self.index != CORDED
+
+    def close(self):
+        self.hidpp.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def _call(self, feature_id, function, params=b"", **kw):
+        idx = self.hidpp.feature_index(feature_id)
+        if idx is None:
+            raise HidppError(0x09, feature_id, function)
+        return self.hidpp.request(idx, function, params, **kw)
+
+    # ------------------------------------------------------------ identity
+
+    def features(self):
+        """[(index, feature id, type flags, version)] for every feature."""
+        count = self._call(FEATURE_SET, 0)[0]
+        out = [(0, ROOT, 0, 0)]
+        for i in range(1, count + 1):
+            r = self._call(FEATURE_SET, 1, [i])
+            out.append((i, int.from_bytes(r[0:2], "big"), r[2], r[3]))
+        return out
+
+    def name(self):
+        return _read_name(lambda fn, params=b"": self._call(DEVICE_NAME, fn, params))
+
+    def firmware(self):
+        entities = []
+        for e in range(self._call(FW_VERSION, 0)[0]):
+            r = self._call(FW_VERSION, 1, [e])
+            prefix = r[1:4].decode(errors="replace").strip("\0 ")
+            entities.append((r[0] & 0x0F, f"{prefix} {r[4]:02X}.{r[5]:02X}.B{int.from_bytes(r[6:8], 'big'):04X}"))
+        return entities
+
+    # ------------------------------------------------------------ onboard profiles
+
+    def onboard_info(self):
+        if self._onboard_info is None:
+            r = self._call(ONBOARD_PROFILES, 0)
+            self._onboard_info = OnboardInfo(
+                r[0], r[1], r[2], r[3], r[4], r[5], r[6],
+                int.from_bytes(r[7:9], "big"), r[9], r[10])
+        return self._onboard_info
+
+    def get_mode(self):
+        return self._call(ONBOARD_PROFILES, 2)[0]
+
+    def set_mode(self, mode):
+        if mode not in (MODE_ONBOARD, MODE_HOST):
+            raise ValueError("mode must be 1 (onboard) or 2 (host)")
+        self._call(ONBOARD_PROFILES, 1, [mode])
+
+    def get_current_profile(self):
+        """The active profile's sector, e.g. 0x0002 for user profile 2."""
+        r = self._call(ONBOARD_PROFILES, 4)
+        return r[0] << 8 | r[1]
+
+    def set_current_profile(self, sector):
+        self._call(ONBOARD_PROFILES, 3, sector.to_bytes(2, "big"))
+
+    @contextmanager
+    def exclusive(self, timeout=10.0):
+        """Keep other programs off the mouse during a multi-request sequence.
+
+        Memory reads and writes are several requests long; another program
+        talking to the mouse in between can break them.
+        """
+        if self._lock_depth == 0:
+            if self._lock_fd is None:
+                runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/lx-hub-{os.getuid()}"
+                os.makedirs(runtime, exist_ok=True)
+                self._lock_fd = os.open(os.path.join(runtime, "lx-hub.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    fcntl.flock(self._lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() > deadline:
+                        raise IOError("another program is busy with the mouse; try again") from None
+                    time.sleep(0.02)
+        self._lock_depth += 1
+        try:
+            yield
+        finally:
+            self._lock_depth -= 1
+            if self._lock_depth == 0:
+                fcntl.flock(self._lock_fd, fcntl.LOCK_UN)
+
+    @_exclusive
+    def reload_current_profile(self, dpi_index=None):
+        """Make the firmware re-read the active profile after it was rewritten.
+
+        Selecting the profile that is already active does nothing, so hop to
+        another enabled slot and straight back (disabled slots and factory
+        profiles can't be selected). With no other enabled slot, as G HUB often
+        leaves the mouse, leave host mode instead: that reloads it too.
+        Afterwards go to DPI level `dpi_index`, or back to the one the user was on.
+        """
+        current = self.get_current_profile()
+        if dpi_index is None:
+            dpi_index = self.get_current_dpi_index()
+        others = [e.sector for e in self.read_directory().entries if e.sector != current and e.enabled]
+        if others:
+            self.set_current_profile(others[0])
+            self.set_current_profile(current)
+        else:
+            self.set_mode(MODE_HOST)
+            self.set_mode(MODE_ONBOARD)
+        # Loading resets to the default DPI level; keep the one the user was on
+        if dpi_index < len(self.read_profile(current).dpi_levels()):
+            self.set_current_dpi_index(dpi_index)
+
+    def get_current_dpi_index(self):
+        return self._call(ONBOARD_PROFILES, 11)[0]
+
+    def set_current_dpi_index(self, index):
+        if not 0 <= index <= 4:
+            raise ValueError("DPI index must be 0-4")
+        self._call(ONBOARD_PROFILES, 12, [index])
+
+    @_exclusive
+    def read_sector(self, sector):
+        size = self.onboard_info().sector_size
+        data = bytearray(size)
+        for off in range(0, size, 16):
+            start = min(off, size - 16)  # the firmware rejects offsets past size-16
+            r = self._call(ONBOARD_PROFILES, 5, sector.to_bytes(2, "big") + start.to_bytes(2, "big"))
+            data[start:start + 16] = r[:16]
+        return bytes(data)
+
+    @_exclusive
+    def write_sector(self, sector, data, allow_bad_crc=False):
+        """Write a full sector and verify it by reading it back.
+
+        Refuses ROM and out-of-range sectors. A sector with a bad CRC (such as
+        an erased one) is only written with allow_bad_crc: the firmware stores
+        it, answers HARDWARE_ERROR and then ignores the sector.
+        """
+        info = self.onboard_info()
+        if sector >= ROM or sector >= info.sector_count:
+            raise ValueError(f"sector 0x{sector:04X} is not writable")
+        if len(data) != info.sector_size:
+            raise ValueError(f"sector data must be {info.sector_size} bytes")
+        sealed = onboard.crc_ok(data)
+        if not sealed and not allow_bad_crc:
+            raise ValueError("refusing to write a sector with a bad CRC")
+        # A whole-sector write is safe to repeat, so a busy or silent mouse gets two more tries
+        for attempt in range(3):
+            try:
+                self._write_once(sector, data, sealed)
+                break
+            except (TimeoutError, HidppError) as e:
+                if attempt == 2 or (isinstance(e, HidppError) and e.code != ERR_BUSY):
+                    raise
+                time.sleep(0.05)
+        if self.read_sector(sector) != bytes(data):
+            raise IOError(f"read-back of sector 0x{sector:04X} does not match what was written")
+
+    def _write_once(self, sector, data, sealed):
+        self._call(ONBOARD_PROFILES, 6, sector.to_bytes(2, "big") + b"\0\0" +
+                   len(data).to_bytes(2, "big"), retries=0)
+        for off in range(0, len(data), 16):
+            self._call(ONBOARD_PROFILES, 7, data[off:off + 16].ljust(16, b"\xff"), retries=0)
+        try:
+            self._call(ONBOARD_PROFILES, 8, retries=0)
+        except HidppError as e:
+            if e.code != ERR_HARDWARE:
+                raise
+            if sealed:
+                raise IOError(f"mouse rejected the CRC of sector 0x{sector:04X}") from e
+
+    def user_directory(self):
+        """The user profile directory, or None while the mouse still runs its factory profiles."""
+        return onboard.Directory.decode(self.read_sector(0x0000))
+
+    def read_directory(self):
+        """The user profile directory, or the ROM one if the user one was never written."""
+        return self.user_directory() or onboard.Directory.decode(self.read_sector(ROM))
+
+    @_exclusive
+    def init_user_profiles(self):
+        """Copy the factory profiles into the user area, as G HUB does on first use.
+
+        A mouse G HUB never set up has an erased user area and runs its ROM
+        profiles, which can't be written (#12). Each one is copied to user
+        sector 1, 2… (ROM sectors carry no CRC, so the copy gets one), the
+        directory is written last, so a failure leaves the mouse on its factory
+        profiles, and then the mouse moves to the copy of the profile it was on.
+        """
+        info = self.onboard_info()
+        rom = onboard.Directory.decode(self.read_sector(ROM)).entries[:info.profile_count]
+        for n, entry in enumerate(rom, 1):
+            self.write_sector(n, onboard.seal(self.read_sector(entry.sector)))
+        entries = [onboard.DirEntry(n, entry.enabled) for n, entry in enumerate(rom, 1)]
+        self.write_sector(0x0000, onboard.Directory(entries).encode(info.sector_size))
+        current = self.get_current_profile()
+        for n, entry in enumerate(rom, 1):
+            if entry.sector == current:
+                self.set_current_profile(n)
+
+    def read_profile(self, sector):
+        return onboard.Profile.decode(self.read_sector(sector))
+
+    def write_profile(self, sector, profile):
+        self.write_sector(sector, profile.encode())
+
+    # ------------------------------------------------------------ DPI and report rate
+
+    def dpi_range(self, sensor=0):
+        """(min, max, step) from the sensor's DPI list."""
+        return parse_dpi_list(self._call(ADJUSTABLE_DPI, 1, [sensor])[1:])
+
+    def get_dpi(self, sensor=0):
+        r = self._call(ADJUSTABLE_DPI, 2, [sensor])
+        return int.from_bytes(r[1:3], "big")
+
+    def set_dpi(self, dpi, sensor=0):
+        """Temporary in onboard mode: the next profile or DPI change overrides it."""
+        self._call(ADJUSTABLE_DPI, 3, bytes([sensor]) + dpi.to_bytes(2, "big"))
+
+    def report_intervals(self):
+        """Supported report intervals in ms."""
+        mask = self._call(REPORT_RATE, 0)[0]
+        return [n + 1 for n in range(8) if mask & (1 << n)]
+
+    def get_report_interval(self):
+        return self._call(REPORT_RATE, 1)[0]
+
+    def set_report_interval(self, ms):
+        self._call(REPORT_RATE, 2, [ms])
+
+    # ------------------------------------------------------------ LEDs
+
+    def led_zones(self):
+        """The lighting zones; none on a mouse without RGB (no 0x8070)."""
+        if self._zones is None:
+            self._zones = []
+            if self.hidpp.feature_index(COLOR_LED_EFFECTS) is None:
+                return self._zones
+            for z in range(self._call(COLOR_LED_EFFECTS, 0)[0]):
+                zi = self._call(COLOR_LED_EFFECTS, 1, [z])
+                effects = {}
+                for e in range(zi[3]):
+                    ei = self._call(COLOR_LED_EFFECTS, 2, [z, e])
+                    effects[int.from_bytes(ei[2:4], "big")] = e
+                self._zones.append(LedZone(z, int.from_bytes(zi[1:3], "big"), effects))
+        return self._zones
+
+    def set_led(self, zone, effect, persistence=0):
+        """Show an LedEffect on a zone right now. persistence 0 = RAM only."""
+        z = self.led_zones()[zone]
+        if effect.effect not in z.effects:
+            raise ValueError(f"zone {zone} has no effect 0x{effect.effect:02X}")
+        params = effect.encode()[1:]
+        if effect.effect == 0x01:
+            params = params[:3] + b"\x02" + params[4:]  # no ramp, as G HUB does for live colors
+        self._call(COLOR_LED_EFFECTS, 3, bytes([zone, z.effects[effect.effect]]) + params + bytes([persistence]))
+
+    def set_led_software_control(self, on):
+        self._call(COLOR_LED_EFFECTS, 8, [1, 1] if on else [0, 0])
+
+    # ------------------------------------------------------------ battery
+
+    def battery(self):
+        """(percent, charging) from 0x1004 Unified Battery, or None for a mouse without one."""
+        if self.hidpp.feature_index(UNIFIED_BATTERY) is None:
+            return None
+        r = self._call(UNIFIED_BATTERY, 1)  # getStatus: charge %, level, charging status, external power
+        return r[0], r[2] in (1, 2)  # 1 charging, 2 charging slowly; 3 full, 0 discharging
+
+    # ------------------------------------------------------------ button spy
+
+    def spy_button_count(self):
+        return self._call(BUTTON_SPY, 0)[0]
+
+    def spy_start(self):
+        self._call(BUTTON_SPY, 1)
+
+    def spy_stop(self):
+        self._call(BUTTON_SPY, 2)
+
+    def spy_mapping(self):
+        return list(self._call(BUTTON_SPY, 3)[:self.spy_button_count()])
+
+    def spy_events(self, timeout):
+        """Yield (mask) for each button-state report within `timeout` seconds."""
+        idx = self.hidpp.feature_index(BUTTON_SPY)
+        for ev in self.hidpp.read_events(timeout):
+            if ev.feature_index == idx and ev.event_id == 0:
+                yield int.from_bytes(ev.params[0:2], "big")

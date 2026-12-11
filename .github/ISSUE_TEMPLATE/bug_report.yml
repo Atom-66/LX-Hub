@@ -1,0 +1,39 @@
+name: Bug report
+description: Something doesn't work right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: System info
+      description: In LX-Hub, open Diagnostics / About and press "Copy diagnostic report", then paste here.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: mouse
+    attributes:
+      label: Which mouse?
+      options:
+        - G502 X (wired, 046d:c099)
+        - G502 X LIGHTSPEED (046d:c098, or through its receiver)
+        - G502 X PLUS (046d:c095, or through its receiver)
+        - G502 HERO (wired, 046d:c08b)
+        - G502 LIGHTSPEED (046d:c08d, or through its receiver)
+        - G502 Proteus Spectrum (046d:c332)
+        - Another Logitech mouse (please say which in the description)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: Optional. Start the app from a terminal with `python3 -m g502hub.gui` (or `lxhub-gui`) and paste any errors.
+      render: text

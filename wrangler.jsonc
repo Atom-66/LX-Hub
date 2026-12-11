@@ -1,0 +1,13 @@
+// The project website on Cloudflare: static files only, served at atomicmc.pl.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lx-hub-site",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./website",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "atomicmc.pl", "custom_domain": true }
+  ]
+}

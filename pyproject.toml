@@ -1,0 +1,40 @@
+[project]
+name = "lx-hub"
+version = "0.8.0"
+description = "An unofficial Logitech G HUB alternative for Linux"
+license = "GPL-3.0-or-later"
+authors = [{ name = "ATOM (Atom-66)", email = "wkra@pixelcreatures.com" }]
+maintainers = [{ name = "ATOM (Atom-66)", email = "wkra@pixelcreatures.com" }]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://atomicmc.pl"
+Source = "https://github.com/Atom-66/LX-Hub"
+Issues = "https://github.com/Atom-66/LX-Hub/issues"
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.5", "numpy"]
+
+[project.scripts]
+lxhub = "g502hub.cli:main"
+g502hub = "g502hub.cli:main"
+
+[project.gui-scripts]
+lxhub-gui = "g502hub.gui.app:main"
+g502hub-gui = "g502hub.gui.app:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["g502hub*"]
+
+[tool.setuptools.package-data]
+"g502hub" = ["kwin/*.js", "bridge_bin/*/*.dll"]
+"g502hub.gui" = ["assets/*", "translations/*.qm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

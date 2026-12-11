@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>pl.atomicmc.lxhub</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>LX-Hub</name>
+  <summary>Unofficial Logitech G HUB alternative for Linux</summary>
+  <description>
+    <p>
+      LX-Hub is a native Linux desktop application for configuring Logitech G502 family mice
+      (including G502 X, G502 X LIGHTSPEED, G502 X PLUS, G502 HERO, G502 LIGHTSPEED and
+      G502 Proteus Spectrum) directly over the HID++ protocol.
+    </p>
+    <p>
+      Configure onboard profiles, DPI levels, polling rate, button assignments, G-Shift layers,
+      macros, game/app rules, live lighting effects and full hardware diagnostics without root.
+    </p>
+  </description>
+  <launchable type="desktop-id">pl.atomicmc.lxhub.desktop</launchable>
+  <url type="homepage">https://atomicmc.pl</url>
+  <url type="vcs-browser">https://github.com/Atom-66/LX-Hub</url>
+  <url type="bugtracker">https://github.com/Atom-66/LX-Hub/issues</url>
+  <developer id="pl.atomicmc">
+    <name>ATOM (Atom-66)</name>
+  </developer>
+  <releases>
+    <release version="0.8.0" date="2026-12-11">
+      <description>
+        <p>Rebranded to LX-Hub, added Logitech G502 X (046d:c099, profile format 4), G502 X PLUS and G502 LIGHTSPEED support, rebuilt responsive UI, added hardware diagnostics and automatic settings migration.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1" />
+</component>
